@@ -6,16 +6,6 @@ Alice Memory 让开发过程中的偏好、决策与经验留在本地，并在�
 
 记忆由你拥有：普通 Markdown 文件，可以阅读、编辑、回滚，也可以随时关闭自动维护。
 
-## 为什么叫 Alice
-
-Alice 来自古法语 *Aliz* / *Aalis*，源头可追溯到古高地德语 *Adalhaid*：*adal* 有“高贵”之意，*heit* 指种类、品性；[Etymonline](https://www.etymonline.com/word/Alice) 将其释义为 “nobility, of noble kind”。这个名字从一开始就不只是一个称呼，而带着对出身与品性的衡量。
-
-1862 年 7 月 4 日，牛津基督堂学院的数学讲师查尔斯·路特维奇·道奇森（笔名 Lewis Carroll）在泰晤士河泛舟时，为 Alice Liddell 和她的姐妹讲了一个即兴故事；1865 年出版的《[Alice's Adventures in Wonderland](https://en.wikipedia.org/wiki/Alice%27s_Adventures_in_Wonderland)》把文字游戏、悖论、逻辑和规则颠倒带进了英语文学。道奇森本人也是逻辑学家；故事里的 Alice 不是被动听众，她不断追问、试探边界，并在陌生的规则系统里寻找出路。记忆系统也应当如此：在新会话中带回旧世界的线索，同时对当下的证据保持警觉。
-
-在密码学与分布式系统中，Alice 与 Bob 是协议双方约定俗成的名字；1978 年 Rivest、Shamir 与 Adleman 的 RSA 论文让 [Alice and Bob](https://en.wikipedia.org/wiki/Alice_and_Bob) 进入了标准的科技叙述。把本地记忆命名为 Alice，是把她当作一位可靠、可核对的对话者：她记住你说过的话，但不冒充你，也不把你的规则文件据为己有。
-
-名字里汇合了三种传统：高贵品性的词源、牛津式的好奇与逻辑、密码学中守信的通信者。产品上的含义则很具体：**记忆属于你，Alice 只负责把相关的上下文带回来。**
-
 ## 设计原则
 
 - **两个作用域**：用户级偏好与跨项目知识进入全局记忆；当前工作区的事实与决策进入项目记忆。两者分开保存，避免把单个项目的细节升格为普遍偏好。
