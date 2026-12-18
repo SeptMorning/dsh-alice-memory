@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Memory",
+    "description": "Editable, Codex-style layered memory. After each completed turn, a memory curator uses the current session model to distill and update the summary, handbook, and rollout summaries. Click the Memory icon at the bottom of the sidebar to view, edit, create, and delete files. Auto update is on by default, adds one model request per completed turn, and can be disabled in configuration."
+  }
+}
