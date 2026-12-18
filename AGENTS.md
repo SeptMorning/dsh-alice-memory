@@ -15,8 +15,8 @@
 ## 约束
 
 - 产品名、包名、bundle 行 id、客户端模块 id 和 locale 命名空间是 `dsh-alice-memory`；工具名是 `alice_memory`。面向用户的标题是“爱丽丝记忆”/`Alice Memory`。DSH 社区插件遵循 `dsh-*` 命名约定，DSH 自身标识必须带这个前缀；数据目录名仍按约定使用 `alice-memory-v2`。
-- 目标 DSH 版本 `0.3.0-rc.4`；`engines.dsh` 为 `^0.3.0-rc.4`。没有构建步骤，不添加打包器或前端框架。Host 不能从本地链接目录解析 DSH 安装的私有包，所以不导出依赖 `@deepseek-ai/schemastery` 的 Config；`config` 在 `apply` 中手工校验。
-- 默认全局记忆根目录是 `$DSH_HOME/alice-memory-v2`；项目记忆根目录是 `<项目根>/.deepseek-harness/alice-memory-v2`。项目根由会话 cwd 向上查找最近的 `.git` 或 `.deepseek-harness`，否则使用 cwd。默认路径下要把旧 `$DSH_HOME/memories` 自动迁移到新目录，并把旧 `.dsh-memory-state.json` 改名为 `.alice-memory-state.json`；显式 `memoryDir` 不迁移。
+- 不声明 `engines.dsh` 安装版本门槛；插件会随 DSH 持续更新。没有构建步骤，不添加打包器或前端框架。Host 不能从本地链接目录解析 DSH 安装的私有包，所以不导出依赖 `@deepseek-ai/schemastery` 的 Config；`config` 在 `apply` 中手工校验。
+- 默认全局记忆根目录是 `$DSH_HOME/alice-memory-v2`；项目记忆根目录是 `<项目根>/.deepseek-harness/alice-memory-v2`。项目根由会话 cwd 向上查找最近的 `.git` 或 `.deepseek-harness`，否则使用 cwd。项目刚开始开发，不存在历史目录迁移逻辑。
 - 两个作用域各自采用同一套渐进披露结构：`memory_summary.md`、`MEMORY.md`、`rollout_summaries/`、`skills/`、`extensions/ad_hoc/notes/`。每个作用域的状态在 `.alice-memory-state.json`；不要另建隐藏数据库作为记忆副本。全局状态额外保存 `projects` 注册表和最近模型路由。
 - 所有记忆写入都经过 `lib/memory-store.js`；`update`/`deleteFile` 必须校验 `expectedRevision`，核心文件不能删除；单文件上限 256 KiB。项目目录建议由使用方加入 `.gitignore`，不要自动改别人的 `.gitignore`。
 - `AGENTS.md`（尤其 `~/.dsh/AGENTS.md`）、其他指令文件和 DSH 配置归用户所有：助手可以建议，但未经用户明确授权不能修改，记忆系统没有写入它们的路径。不要把 `AGENTS.md` 或 `agent-instructions` 注入当作可学习输入；系统提示和自动维护提示都要保留这条边界。必须始终遵守的规则留在指令文件或版本控制文档中。

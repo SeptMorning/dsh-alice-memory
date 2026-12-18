@@ -15,7 +15,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 `apply(ctx, config)`：
 
-1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate` 和 `idleMinutes`。默认路径下若新全局目录不存在而旧的 `$DSH_HOME/memories` 存在，则把旧目录重命名迁移；把旧 `.dsh-memory-state.json` 重命名为 `.alice-memory-state.json`。
+1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate` 和 `idleMinutes`。
 2. 创建全局 store/state，并构造 vault。`resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd。项目 store 按需创建。
 3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。

@@ -1,5 +1,4 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { rename } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { AUTO_STATE_FILE, attachAutoMemory, loadAutoState, saveAutoState } from './lib/auto-memory.js'
@@ -14,8 +13,6 @@ export const inject = ['tools', 'systemPrompt']
 
 const API_PATH = '/dsh-alice-memory/api'
 const GLOBAL_FOLDER = 'alice-memory-v2'
-const LEGACY_GLOBAL_FOLDER = 'memories'
-const LEGACY_STATE_FILE = '.dsh-memory-state.json'
 const PROJECT_FOLDER = '.deepseek-harness'
 const MAX_BODY_BYTES = 1024 * 1024
 const DEFAULT_READ_LINES = 160
@@ -127,21 +124,6 @@ function resolveProjectRoot(cwd) {
     const parent = dirname(directory)
     if (parent === directory) return resolve(cwd)
     directory = parent
-  }
-}
-
-async function migrateLegacyGlobalStore(globalRoot) {
-  const dshHome = defaultDshHome()
-  const legacyRoot = join(dshHome, LEGACY_GLOBAL_FOLDER)
-  if (!existsSync(globalRoot) && existsSync(legacyRoot)) {
-    await rename(legacyRoot, globalRoot)
-  }
-  if (existsSync(globalRoot)) {
-    const legacyState = join(globalRoot, LEGACY_STATE_FILE)
-    const stateFile = join(globalRoot, AUTO_STATE_FILE)
-    if (existsSync(legacyState) && !existsSync(stateFile)) {
-      await rename(legacyState, stateFile)
-    }
   }
 }
 
@@ -580,7 +562,6 @@ function createMemoryTool({ resolveScope }) {
 
 export async function apply(ctx, config = {}) {
   const globalRoot = resolveGlobalMemoryDir(config.memoryDir)
-  const configuredDir = typeof config.memoryDir === 'string' ? config.memoryDir.trim() : ''
   const maxSummaryChars = config.maxSummaryChars ?? 8000
   const autoUpdate = config.autoUpdate ?? true
   const idleMinutes = config.idleMinutes ?? DEFAULT_IDLE_MINUTES
@@ -591,7 +572,6 @@ export async function apply(ctx, config = {}) {
   if (!Number.isSafeInteger(idleMinutes) || idleMinutes < 0 || idleMinutes > 1440) {
     throw new TypeError('idleMinutes must be an integer between 0 and 1440')
   }
-  if (configuredDir === '') await migrateLegacyGlobalStore(globalRoot)
   const globalStore = createMemoryStore({ root: globalRoot })
   await globalStore.ensure()
   const globalStatePath = join(globalRoot, AUTO_STATE_FILE)

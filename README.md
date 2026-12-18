@@ -6,6 +6,10 @@ Alice Memory 让开发过程中的偏好、决策与经验留在本地，并在�
 
 记忆由你拥有：普通 Markdown 文件，可以阅读、编辑、回滚，也可以随时关闭自动维护。
 
+## 名字
+
+在密码学与分布式系统中，Alice 与 Bob 是协议双方约定俗成的名字。1978 年 Rivest、Shamir 与 Adleman 的 RSA 论文用 [Alice 和 Bob](https://en.wikipedia.org/wiki/Alice_and_Bob) 来讲解公钥密码体制，此后这对名字成为技术文献中表示通信双方的惯例。Alice Memory 借用这个意象：Alice 是可信赖的对话参与方，负责把相关上下文带回来；记忆本身仍由用户拥有，不替代当前事实或指令。
+
 ## 设计原则
 
 - **两个作用域**：用户级偏好与跨项目知识进入全局记忆；当前工作区的事实与决策进入项目记忆。两者分开保存，避免把单个项目的细节升格为普遍偏好。
@@ -16,7 +20,7 @@ Alice Memory 让开发过程中的偏好、决策与经验留在本地，并在�
 
 ## 安装
 
-需要 DeepSeek Harness `0.3.0-rc.4` 或同一小版本系列。插件已在 Windows Desktop 的该版本上验证。
+插件不设置 DSH 版本门槛。
 
 ```powershell
 git clone https://github.com/SeptMorning/dsh-alice-memory.git
@@ -25,8 +29,6 @@ git clone https://github.com/SeptMorning/dsh-alice-memory.git
 在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，在 **Settings → Alice Memory** 打开记忆设置页。
 
 仓库：[GitHub](https://github.com/SeptMorning/dsh-alice-memory) · [Gitee 镜像](https://gitee.com/poetcoder/dsh-alice-memory)
-
-升级时请先移除旧插件行，再安装 `dsh-alice-memory`。使用默认目录时，首次加载会把旧全局目录 `~/.dsh/memories` 迁移到 `~/.dsh/alice-memory-v2`，并接续原有记忆与自动维护状态。
 
 ## 存储结构
 
