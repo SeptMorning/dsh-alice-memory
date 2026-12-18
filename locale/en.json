@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Memory",
-    "description": "Editable, Codex-style layered memory. After each completed turn, a memory curator uses the current session model to distill and update the summary, handbook, and rollout summaries. Click the Memory icon at the bottom of the sidebar to view, edit, create, and delete files. Auto update is on by default, adds one model request per completed turn, and can be disabled in configuration."
+    "title": "Alice Memory",
+    "description": "Editable, self-updating Codex-style layered memory. Global memory lives under .dsh/alice-memory-v2 and project memory under the workspace's .deepseek-harness/alice-memory-v2. Alice curates after each completed turn and consolidates while idle. Click the Alice icon at the bottom of the sidebar to view, edit, and delete. Auto update is on by default, adds model requests, and can be disabled in configuration."
   }
 }

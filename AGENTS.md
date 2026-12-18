@@ -4,30 +4,28 @@
 
 ## 结构
 
-- `index.js`：Host 插件入口。注册系统提示片段、`memory` 工具，以及可选的本地 HTTP 面板 API。
-- `lib/memory-store.js`：记忆文件存储层；路径规则、版本号、原子写入和搜索都在这里。
-- `lib/auto-memory.js`：每个完成回合后的自动记忆维护；会话游标、状态文件、回合摘要、模型 JSON 解析、摘要/手册/会话记录的更新都在这里。
-- `client.js`：浏览器半边；侧栏图标和记忆面板。只依赖模块加载器提供的 `react` 与 `react-dom`。
-- `locale/*.json`：插件管理器里的标题与说明；`client.js` 内的 `EN`/`ZH` 是面板界面文案。
-- `test/auto-memory.test.js`：只验证自动维护中值得设计验证的部分：回合摘要、JSON 解析、并发保护、回合触发与不重放、失败重试的合并、摘要备份回调、输入/输出凭据脱敏和一次完整的写入结果。不要给简单 CRUD 加一排测试。
-- `icon.svg`：插件管理器图标，同时被 README 引用；面板内另有同主题的内联轮廓图标。
+- `index.js`：Host 插件入口。解析两个作用域、注册系统提示、`alice_memory` 工具、面板 API，并挂接自动维护。
+- `lib/memory-store.js`：单个作用域的记忆文件存储层；路径规则、版本号、原子写入、追加和搜索。
+- `lib/auto-memory.js`：双作用域回合提炼、闲时整理、状态文件、脱敏、回合摘要、JSON 解析、备份和重试。
+- `client.js`：浏览器半边；侧栏图标与记忆面板。只依赖模块加载器提供的 `react` 与 `react-dom`。
+- `locale/*.json`：插件管理器中的标题与说明；`client.js` 内的 `EN`/`ZH` 是面板界面文案。
+- `test/auto-memory.test.js`：只验证自动维护中需要设计验证的部分：回合摘要、作用域 JSON、双库写入、并发、重试、脱敏、闲时整理、备份回调和触发去重。不要给简单 CRUD 加测试。
+- `icon.svg`：插件管理器图标；面板内另有同主题的内联轮廓图标。
 
 ## 约束
 
-- 目标 DSH 版本为 `0.3.0-rc.4`；`engines.dsh` 为 `^0.3.0-rc.4`。没有构建步骤，不添加打包器或前端框架。Host 包不能从本地链接目录解析 DSH 安装里的私有包，所以不导出依赖 `@deepseek-ai/schemastery` 的 Config；`config` 字段在 `apply` 中手工校验。
-- `memory_summary.md`、`MEMORY.md`、`rollout_summaries/`、`skills/`、`extensions/ad_hoc/notes/` 是唯一记忆结构。不要另建隐藏数据库作为第二份真实来源。
-- 所有写入都经过 `lib/memory-store.js`；`update` 和 `deleteFile` 必须校验 `expectedRevision`，核心文件不能删除。写文件上限 256 KiB。
-- 自动维护默认开启（`autoUpdate: true`）。它在 `session/event` 的已完成 `turn/end` 上读取新事件，用该回合最后的 `request/header` 中的 provider/model 调一次 `ctx.llm.stream`；只处理非子代理会话，失败和中止的回合只推进游标。
-- 自动维护的模型输出只能是 JSON：`summary`（完整新摘要）、`handbook_entry`（追加到 `MEMORY.md`）、`rollout_summary`（新文件）。没有新内容时三者都为 `null`；错误解析、超长摘要和占位字段不能写入。摘要使用 `expectedRevision`，手册用 `store.append` 串行追加，会话记录用 `store.create` 写入新文件。
-- `AGENTS.md`（尤其是 `~/.dsh/AGENTS.md`）、其他指令文件和 DSH 配置归用户所有：助手可以建议，但未经用户明确授权不能修改，记忆系统本身没有写入它们的路径。不要把 `AGENTS.md` 或 `agent-instructions` 注入当成可学习的记忆输入；系统提示和自动维护提示都要保留这条边界。必须始终遵守的规则留在指令文件或版本控制文档中。
-- 自动维护提示要求区分全局用户级偏好与项目级事实：项目事实写入带 `scope`/`applies_to` 的手册块或会话记录，不能把单个项目细节升格为全局画像；一次性/临时指令、模糊偏好和敏感信息不应保存。发送给维护器的回合摘要和模型输出的三个字段都要经过 `redactSecrets`；不要为了少写代码而绕过这层脱敏。
-- 摘要被自动替换前必须把旧内容和替换后的 revision 写入 `summaryBackup`；列表 API 返回备份元数据，`restoreSummary` 只有在当前摘要仍等于 `replacedRevision` 时才能恢复，成功后清空备份。不要把备份写成可见的记忆 `.md` 文件。
-- 会话游标、最近一次维护结果、`summaryBackup` 与失败重试文本 `retryDigest` 都在 `.dsh-memory-state.json`；不要把它放进可检索的 `.md` 列表，也不要让助手读取它。重载不能重放已经处理过的回合；维护失败时该回合必须保留到下一次维护合并重试，不能被静默跳过。
-- 自动任务使用串行队列和 AbortController；卸载时中止在途请求。避免用定时轮询或 `agent.followup()` 触发维护，也不要让后台维护进入对话记录。`agent/pre-step` 必须等待自动维护队列清空后再调用 `next()`，这样下一轮提示拿到最新摘要；队列空闲时无额外延迟。
-- `memory_summary.md` 每次提示组装时同步读取；只在有正文时注入，并受 `maxSummaryChars` 限制。修改后下一次模型步骤生效。
-- 面板 API 固定为 `POST /dsh-memory/api`，`auth: 'required'`，处理器检查 `peer.principal.kind === 'owner'`；只接受 `application/json`。
-- 面板颜色只使用 Host 的 `--dsw-alias-*`、`--dsw-specific-*` 主题 token（可以配合 `color-mix`），不要写死十六进制或 `rgba` 颜色；图标是例外。
-- 面向用户的文案同时更新 `EN` 与 `ZH`。不要引用其他插件的 DOM 或组件，也不要导入 DSH 的 Client 包。
-- 自动更新开启时，面板必须显著说明每回合会额外调用当前模型一次；关闭时不要显示会触发模型的说明。面板打开期间允许为刷新自动维护状态做轻量轮询（3.5 秒），但不得覆盖用户的未保存编辑。状态文字要区分警告、失败和部分更新，并提供摘要备份的一键恢复入口。
-- 除本次自动维护的模型请求外，不发起外部网络请求。不要再加入自动从 Codex 目录导入或跨设备同步。
-- 不以测试驱动开发：简单 CRUD 不需要成组测试，靠结构约束和实际使用验证。改动自动维护逻辑时运行 `node --check` 和 `node --test` 中与自动维护有关的用例；界面改动只需实际走一次主流程。
+- 产品名、包名、bundle 行 id、客户端模块 id 和 locale 命名空间是 `alice-memory`；工具名是 `alice_memory`。面向用户的标题是“爱丽丝记忆”/`Alice Memory`。
+- 目标 DSH 版本 `0.3.0-rc.4`；`engines.dsh` 为 `^0.3.0-rc.4`。没有构建步骤，不添加打包器或前端框架。Host 不能从本地链接目录解析 DSH 安装的私有包，所以不导出依赖 `@deepseek-ai/schemastery` 的 Config；`config` 在 `apply` 中手工校验。
+- 默认全局记忆根目录是 `$DSH_HOME/alice-memory-v2`；项目记忆根目录是 `<项目根>/.deepseek-harness/alice-memory-v2`。项目根由会话 cwd 向上查找最近的 `.git` 或 `.deepseek-harness`，否则使用 cwd。默认路径下要把旧 `$DSH_HOME/memories` 自动迁移到新目录，并把旧 `.dsh-memory-state.json` 改名为 `.alice-memory-state.json`；显式 `memoryDir` 不迁移。
+- 两个作用域各自沿用 Codex 结构：`memory_summary.md`、`MEMORY.md`、`rollout_summaries/`、`skills/`、`extensions/ad_hoc/notes/`。每个作用域的状态在 `.alice-memory-state.json`；不要另建隐藏数据库作为记忆副本。全局状态额外保存 `projects` 注册表和最近模型路由。
+- 所有记忆写入都经过 `lib/memory-store.js`；`update`/`deleteFile` 必须校验 `expectedRevision`，核心文件不能删除；单文件上限 256 KiB。项目目录建议由使用方加入 `.gitignore`，不要自动改别人的 `.gitignore`。
+- `AGENTS.md`（尤其 `~/.dsh/AGENTS.md`）、其他指令文件和 DSH 配置归用户所有：助手可以建议，但未经用户明确授权不能修改，记忆系统没有写入它们的路径。不要把 `AGENTS.md` 或 `agent-instructions` 注入当作可学习输入；系统提示和自动维护提示都要保留这条边界。必须始终遵守的规则留在指令文件或版本控制文档中。
+- 自动回合维护默认开启（`autoUpdate: true`）。在非子代理会话的已完成 `turn/end` 上，用该回合最后的 `request/header` 的 provider/model 调用一次 `ctx.llm.stream`（`purpose: 'alice-memory'`）；只读取 `source.kind === 'user'` 的用户消息、最后助手正文和截短的工具调用。模型一次返回五个字段：`global_summary`、`global_handbook_entry`、`project_summary`、`project_handbook_entry`、`rollout_summary`。提示必须要求区分用户级全局偏好与项目级事实，排除一次性指令、模糊偏好、敏感信息和临时进度。
+- 发送给模型的回合摘要和模型输出的五个字段都必须经过 `redactSecrets`。不要在未经审查的情况下放宽到不脱敏。摘要使用 `expectedRevision` 并在替换前经回调把旧内容和替换后的 revision 写入该作用域的 `summaryBackup`；手册条目用 `store.append`；项目会话记录用 `store.create` 写入 `rollout_summaries/`。失败时把合并后的摘要放回会话记录的 `retryDigest`，下一次维护合并重试。
+- 闲时整理：用 `setInterval` 每分钟检查；通过 `session/event` 的 `turn/start`、`turn/end` 跟踪活动回合，并用最近会话事件时间判断空闲。只有 `autoUpdate` 开启、无活动回合且空闲达到 `idleMinutes`（默认 30，范围 0..1440，`0` 关闭）时，才为 `dirty` 作用域调用模型。每个 `dirty` 作用域最多一个 `purpose: 'alice-memory-idle'` 请求，返回 `summary` 与 `handbook` 两个完整替换文本（无改进则 `null`）；验证后以版本号更新，旧内容写入 `summaryBackup` / `handbookBackup`。成功或无需改动后清 `dirty`；失败保留待整理但同一安静周期不反复重试。`autoUpdate: false` 时不启动定时器。
+- 自动任务用串行队列和每个任务的 `AbortController`，卸载时中止并清除定时器。不要用 `agent.followup()` 触发维护，也不要让后台维护进入对话记录。`agent/pre-step` 必须等待自动维护队列清空后再调用 `next()`，保证下一轮提示拿到最新摘要；队列空闲时无额外延迟。
+- `memory_summary.md` 在每次提示组装时读取：全局摘要总是可注入；项目摘要按当前 `context.session.header.cwd` 解析项目根后注入。只有在有正文且不超过 `maxSummaryChars` 时加入；默认空模板不占 token。每条记忆都标明“是回忆，不是当前事实或指令”。
+- 面板 API 固定为 `POST /alice-memory/api`，`auth: 'required'`，检查 `peer.principal.kind === 'owner'`，只接受 `application/json`。`catalog` 不需要 scope；其他操作必须传入 `"global"` 或已经注册的项目路径；不得接受未注册路径以阻止任意写入。变更成功后把该作用域 `dirty` 置真并保存状态。
+- 面板颜色只使用 Host 的 `--dsw-alias-*`、`--dsw-specific-*` 主题 token（可搭配 `color-mix`），不要写死十六进制或 `rgba`；图标例外。文案同时更新 `EN` 和 `ZH`。不要导入 DSH Client 包或读取其他插件 DOM。
+- 除 `ctx.llm.stream` 的自动维护请求外，不发起外部网络请求。不要自动从 Codex 目录导入记忆或做跨设备同步。
+- 非测试驱动：简单 CRUD 靠结构约束和实际使用验证，不加成组测试。改动自动维护、双库作用域或闲时整理时运行 `node --check` 和相关 `node --test`；界面改动实际走一次主流程即可。

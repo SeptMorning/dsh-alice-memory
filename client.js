@@ -1,16 +1,16 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-memory',
+  id: 'alice-memory',
   factory(require) {
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
-    const NS = 'dsh-memory'
-    const API_PATH = '/dsh-memory/api'
+    const NS = 'alice-memory'
+    const API_PATH = '/alice-memory/api'
 
     const EN = {
-      name: 'Memory',
-      open: 'Open memory',
-      title: 'Memory',
+      name: 'Alice Memory',
+      open: 'Open Alice Memory',
+      title: 'Alice Memory',
       subtitle: 'Editable, Codex-style layered memory',
       autoLabel: 'Auto update',
       autoOff: 'Off',
@@ -19,11 +19,18 @@ window.__ModuleLoader__.load({
       autoChecked: 'Checked, nothing new',
       autoError: 'Last update failed',
       autoPartial: 'Updated with a warning',
-      autoHint: 'After each completed turn, a memory curator uses the current session model to distill and update memory automatically.',
-      autoCostHint: 'One extra model request per completed turn; sends this turn’s messages, reply, and tool-call summary to the session provider.',
+      autoHint: 'After each completed turn Alice uses the current session model to curate memory; after a quiet period she consolidates it again.',
+      autoCostHint: 'One extra model request per completed turn, plus idle consolidation; sends this turn’s messages, reply, tool-call summary, and local memory excerpts to the session provider.',
       autoOffHint: 'Auto update is off; no extra model requests are made.',
       restoreSummary: 'Restore previous summary',
       restored: 'Restored the previous summary',
+      restoreHandbook: 'Restore previous handbook',
+      restoredHandbook: 'Restored the previous handbook',
+      scopeLabel: 'Memory scope',
+      scopeGlobal: 'Global',
+      scopeProject: 'Project',
+      scopeNoProject: 'No project memory yet',
+      scopeNoProjectHint: 'Complete a turn in a project to create its Alice memory.',
       reload: 'Reload from disk',
       reloaded: 'Reloaded from disk',
       loading: 'Reading memory…',
@@ -49,7 +56,7 @@ window.__ModuleLoader__.load({
       delete: 'Delete',
       cancel: 'Cancel',
       confirmUnsavedTitle: 'Save your changes?',
-      confirmUnsavedBody: 'You have unsaved changes. Save or discard them before switching files or closing the panel.',
+      confirmUnsavedBody: 'You have unsaved changes. Save or discard them before switching files or scopes, or closing the panel.',
       saveAndContinue: 'Save and continue',
       discardAndContinue: 'Discard changes',
       confirmDeleteTitle: 'Delete this memory?',
@@ -89,15 +96,16 @@ window.__ModuleLoader__.load({
       error_CONTENT_TOO_LARGE: 'The file is too large to save (limit: 256 KiB).',
       error_FORBIDDEN: 'This connection is not allowed to edit memory.',
       error_BAD_REQUEST: 'The request was not valid.',
-      error_NO_BACKUP: 'No previous summary backup is available.',
+      error_NO_BACKUP: 'No previous memory backup is available.',
+      error_UNKNOWN_SCOPE: 'That memory scope is no longer known.',
       error_NETWORK: 'Could not reach the memory service. Check that DeepSeek Harness is still running.',
       error_GENERIC: 'Something went wrong.',
     }
 
     const ZH = {
-      name: '记忆',
-      open: '打开记忆',
-      title: '记忆',
+      name: '爱丽丝记忆',
+      open: '打开爱丽丝记忆',
+      title: '爱丽丝记忆',
       subtitle: '可编辑的 Codex 风格分层记忆',
       autoLabel: '自动更新',
       autoOff: '已关闭',
@@ -106,11 +114,18 @@ window.__ModuleLoader__.load({
       autoChecked: '已检查，无新内容',
       autoError: '上次更新失败',
       autoPartial: '已更新（有警告）',
-      autoHint: '每个完成的开发回合后，记忆维护器会使用当前会话的模型自动提炼并更新记忆。',
-      autoCostHint: '每回合额外调用当前模型一次，发送本回合消息、回复与工具调用摘要。',
+      autoHint: '每个完成的开发回合后，Alice 会用当前会话模型提炼记忆；空闲一段时间后还会自动整理。',
+      autoCostHint: '每回合额外调用当前模型一次，空闲时还会整理；发送本回合消息、回复、工具调用摘要和本地记忆片段给当前提供方。',
       autoOffHint: '自动更新已关闭，不会额外调用模型。',
       restoreSummary: '恢复上次摘要',
       restored: '已恢复上次摘要',
+      restoreHandbook: '恢复上次手册',
+      restoredHandbook: '已恢复上次手册',
+      scopeLabel: '记忆作用域',
+      scopeGlobal: '全局',
+      scopeProject: '项目',
+      scopeNoProject: '还没有项目记忆',
+      scopeNoProjectHint: '在项目中完成一个回合后，会创建该项目的爱丽丝记忆。',
       reload: '从磁盘重新载入',
       reloaded: '已从磁盘重新载入',
       loading: '正在读取记忆…',
@@ -136,7 +151,7 @@ window.__ModuleLoader__.load({
       delete: '删除',
       cancel: '取消',
       confirmUnsavedTitle: '要保存当前修改吗？',
-      confirmUnsavedBody: '切换文件或关闭面板前，请先处理未保存的修改。',
+      confirmUnsavedBody: '切换文件、作用域或关闭面板前，请先处理未保存的修改。',
       saveAndContinue: '保存并继续',
       discardAndContinue: '放弃修改',
       confirmDeleteTitle: '删除这份记忆？',
@@ -176,7 +191,8 @@ window.__ModuleLoader__.load({
       error_CONTENT_TOO_LARGE: '文件太大，无法保存（上限 256 KiB）。',
       error_FORBIDDEN: '当前连接没有编辑记忆的权限。',
       error_BAD_REQUEST: '请求无效。',
-      error_NO_BACKUP: '没有可恢复的摘要备份。',
+      error_NO_BACKUP: '没有可恢复的记忆备份。',
+      error_UNKNOWN_SCOPE: '这个记忆作用域已不存在。',
       error_NETWORK: '无法连接记忆服务，请确认 DeepSeek Harness 仍在运行。',
       error_GENERIC: '操作没有完成。',
     }
@@ -218,6 +234,7 @@ window.__ModuleLoader__.load({
       FORBIDDEN: 'error_FORBIDDEN',
       BAD_REQUEST: 'error_BAD_REQUEST',
       NO_BACKUP: 'error_NO_BACKUP',
+      UNKNOWN_SCOPE: 'error_UNKNOWN_SCOPE',
       NETWORK: 'error_NETWORK',
     }
 
@@ -241,6 +258,14 @@ window.__ModuleLoader__.load({
       '.dshmem-iconbtn:disabled,.dshmem-btn:disabled{opacity:.45;cursor:not-allowed}',
       '.dshmem-body{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr)}',
       '.dshmem-side{min-height:0;overflow:auto;box-sizing:border-box;padding:14px 10px;border-right:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-base) 32%,var(--dsw-alias-bg-layer-1))}',
+      '.dshmem-scopetabs{display:flex;gap:4px;margin:0 2px 8px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}',
+      '.dshmem-scopetab{flex:1;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer}',
+      '.dshmem-scopetab:hover:not(:disabled){color:var(--dsw-alias-label-primary)}',
+      '.dshmem-scopetab.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent);color:var(--dsw-alias-label-primary);font-weight:600}',
+      '.dshmem-scopetab:disabled{opacity:.45;cursor:not-allowed}',
+      '.dshmem-scopetab:focus-visible,.dshmem-scopeselect:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.dshmem-scopeselect{box-sizing:border-box;width:calc(100% - 4px);height:30px;margin:0 2px 8px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:12px}',
+      '.dshmem-scopeempty{margin:0 6px 10px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}',
       '.dshmem-side-top{display:flex;align-items:center;gap:8px;margin:0 2px 12px}',
       '.dshmem-newbtn{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;height:34px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;cursor:pointer}',
       '.dshmem-newbtn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}',
@@ -418,6 +443,8 @@ window.__ModuleLoader__.load({
       const [root, setRoot] = React.useState('')
       const [maxSummaryChars, setMaxSummaryChars] = React.useState(8000)
       const [automation, setAutomation] = React.useState({ enabled: false, lastRun: null })
+      const [catalog, setCatalog] = React.useState({ globalRoot: '', projects: [] })
+      const [scopeId, setScopeId] = React.useState('global')
       const [currentPath, setCurrentPath] = React.useState('')
       const [content, setContent] = React.useState('')
       const [original, setOriginal] = React.useState('')
@@ -439,24 +466,41 @@ window.__ModuleLoader__.load({
         setFileMeta(file)
       }
 
+      function applyScopeData(nextScopeId, data) {
+        setScopeId(nextScopeId)
+        setFiles(data.files)
+        setRoot(data.root)
+        setMaxSummaryChars(data.limits.maxSummaryChars)
+        setAutomation(data.automation ?? { enabled: false, lastRun: null })
+      }
+
+      function clearFile() {
+        setCurrentPath('')
+        setContent('')
+        setOriginal('')
+        setRevision('')
+        setFileMeta(null)
+      }
+
       React.useEffect(() => {
         let cancelled = false
         setPhase('loading')
         setLoadError('')
         ;(async () => {
           try {
-            const data = await requestMemory({ action: 'list' })
+            const catalogData = await requestMemory({ action: 'catalog' })
             if (cancelled) return
-            setFiles(data.files)
-            setRoot(data.root)
-            setMaxSummaryChars(data.limits.maxSummaryChars)
-            setAutomation(data.automation ?? { enabled: false, lastRun: null })
+            setCatalog(catalogData)
+            const initialScope = catalogData.projects?.[0]?.path ?? 'global'
+            const data = await requestMemory({ action: 'list', scope: initialScope })
+            if (cancelled) return
+            applyScopeData(initialScope, data)
             const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
             if (target !== undefined) {
-              const result = await requestMemory({ action: 'read', path: target.path })
+              const result = await requestMemory({ action: 'read', scope: initialScope, path: target.path })
               if (cancelled) return
               applyFile(result.file)
-            }
+            } else clearFile()
             if (!cancelled) setPhase('ready')
           } catch (error) {
             if (cancelled) return
@@ -488,13 +532,15 @@ window.__ModuleLoader__.load({
         const id = window.setInterval(async () => {
           if (cancelled || busy || confirm !== null || document.hidden) return
           try {
-            const data = await requestMemory({ action: 'list' })
+            const catalogData = await requestMemory({ action: 'catalog' })
+            const data = await requestMemory({ action: 'list', scope: scopeId })
             if (cancelled) return
+            setCatalog(catalogData)
             setFiles(data.files)
             setAutomation(data.automation ?? { enabled: false, lastRun: null })
             const fresh = data.files.find(file => file.path === currentPath)
             if (fresh !== undefined && fresh.revision !== revision && !isDirty) {
-              const result = await requestMemory({ action: 'read', path: currentPath })
+              const result = await requestMemory({ action: 'read', scope: scopeId, path: currentPath })
               if (!cancelled) applyFile(result.file)
             }
           } catch {
@@ -505,30 +551,23 @@ window.__ModuleLoader__.load({
           cancelled = true
           window.clearInterval(id)
         }
-      }, [phase, automation.enabled, busy, confirm, currentPath, revision, isDirty])
+      }, [phase, automation.enabled, busy, confirm, currentPath, revision, isDirty, scopeId])
 
       async function loadFromDisk(preferredPath) {
         setBusy(true)
         setMessage(null)
         try {
-          const data = await requestMemory({ action: 'list' })
-          setFiles(data.files)
-          setRoot(data.root)
-          setMaxSummaryChars(data.limits.maxSummaryChars)
-          setAutomation(data.automation ?? { enabled: false, lastRun: null })
+          const data = await requestMemory({ action: 'list', scope: scopeId })
+          applyScopeData(scopeId, data)
           const wanted = preferredPath ?? currentPath
           const target = data.files.find(file => file.path === wanted)
             ?? data.files.find(file => file.path === 'memory_summary.md')
             ?? data.files[0]
           if (target === undefined) {
-            setCurrentPath('')
-            setContent('')
-            setOriginal('')
-            setRevision('')
-            setFileMeta(null)
+            clearFile()
             return true
           }
-          const result = await requestMemory({ action: 'read', path: target.path })
+          const result = await requestMemory({ action: 'read', scope: scopeId, path: target.path })
           applyFile(result.file)
           return true
         } catch (error) {
@@ -539,12 +578,33 @@ window.__ModuleLoader__.load({
         }
       }
 
+      async function switchScope(nextScope) {
+        if (busy || nextScope === scopeId) return
+        setBusy(true)
+        setMessage(null)
+        try {
+          const data = await requestMemory({ action: 'list', scope: nextScope })
+          applyScopeData(nextScope, data)
+          const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
+          if (target !== undefined) {
+            const result = await requestMemory({ action: 'read', scope: nextScope, path: target.path })
+            applyFile(result.file)
+          } else {
+            clearFile()
+          }
+        } catch (error) {
+          setMessage({ tone: 'error', text: errorMessage(t, error) })
+        } finally {
+          setBusy(false)
+        }
+      }
+
       async function openFile(path) {
         if (path === currentPath) return
         setBusy(true)
         setMessage(null)
         try {
-          const result = await requestMemory({ action: 'read', path })
+          const result = await requestMemory({ action: 'read', scope: scopeId, path })
           applyFile(result.file)
         } catch (error) {
           setMessage({ tone: 'error', text: errorMessage(t, error) })
@@ -560,6 +620,7 @@ window.__ModuleLoader__.load({
         try {
           const result = await requestMemory({
             action: 'update',
+            scope: scopeId,
             path: currentPath,
             content,
             expectedRevision: revision,
@@ -597,12 +658,9 @@ window.__ModuleLoader__.load({
           const suffix = Math.random().toString(36).slice(2, 6) || 'note'
           const path = `extensions/ad_hoc/notes/${stamp}-note-${suffix}.md`
           const body = `# ${t('newNoteHeading')}\n\n`
-          const created = await requestMemory({ action: 'create', path, content: body })
-          const data = await requestMemory({ action: 'list' })
-          setFiles(data.files)
-          setRoot(data.root)
-          setMaxSummaryChars(data.limits.maxSummaryChars)
-          setAutomation(data.automation ?? { enabled: false, lastRun: null })
+          const created = await requestMemory({ action: 'create', scope: scopeId, path, content: body })
+          const data = await requestMemory({ action: 'list', scope: scopeId })
+          applyScopeData(scopeId, data)
           applyFile(created.file)
           setMessage({ tone: 'success', text: t('created') })
         } catch (error) {
@@ -616,17 +674,14 @@ window.__ModuleLoader__.load({
         setBusy(true)
         setMessage(null)
         try {
-          await requestMemory({ action: 'delete', path: currentPath, expectedRevision: revision })
-          const data = await requestMemory({ action: 'list' })
-          setFiles(data.files)
-          setRoot(data.root)
-          setMaxSummaryChars(data.limits.maxSummaryChars)
-          setAutomation(data.automation ?? { enabled: false, lastRun: null })
+          await requestMemory({ action: 'delete', scope: scopeId, path: currentPath, expectedRevision: revision })
+          const data = await requestMemory({ action: 'list', scope: scopeId })
+          applyScopeData(scopeId, data)
           const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
           if (target !== undefined) {
-            const result = await requestMemory({ action: 'read', path: target.path })
+            const result = await requestMemory({ action: 'read', scope: scopeId, path: target.path })
             applyFile(result.file)
-          }
+          } else clearFile()
           setMessage({ tone: 'success', text: t('deleted') })
         } catch (error) {
           setMessage({ tone: 'error', text: errorMessage(t, error) })
@@ -635,24 +690,23 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function restoreSummaryBackup() {
-        const summaryEntry = files.find(file => file.path === 'memory_summary.md')
-        if (summaryEntry === undefined || busy) return
-        if (isDirty && currentPath === 'memory_summary.md') return
+      async function restoreBackup(kind) {
+        const targetPath = kind === 'summary' ? 'memory_summary.md' : 'MEMORY.md'
+        const entry = files.find(file => file.path === targetPath)
+        if (entry === undefined || busy) return
+        if (isDirty && currentPath === targetPath) return
         setBusy(true)
         setMessage(null)
         try {
           const result = await requestMemory({
-            action: 'restoreSummary',
-            expectedRevision: summaryEntry.revision,
+            action: kind === 'summary' ? 'restoreSummary' : 'restoreHandbook',
+            scope: scopeId,
+            expectedRevision: entry.revision,
           })
-          const data = await requestMemory({ action: 'list' })
-          setFiles(data.files)
-          setRoot(data.root)
-          setMaxSummaryChars(data.limits.maxSummaryChars)
-          setAutomation(data.automation ?? { enabled: false, lastRun: null })
-          if (currentPath === 'memory_summary.md') applyFile(result.file)
-          setMessage({ tone: 'success', text: t('restored') })
+          const data = await requestMemory({ action: 'list', scope: scopeId })
+          applyScopeData(scopeId, data)
+          if (currentPath === targetPath) applyFile(result.file)
+          setMessage({ tone: 'success', text: t(kind === 'summary' ? 'restored' : 'restoredHandbook') })
         } catch (error) {
           setMessage({ tone: 'error', text: errorMessage(t, error) })
         } finally {
@@ -667,6 +721,15 @@ window.__ModuleLoader__.load({
           return
         }
         void openFile(path)
+      }
+
+      function requestScope(nextScope) {
+        if (busy || nextScope === scopeId) return
+        if (isDirty) {
+          setConfirm({ type: 'unsaved', next: { type: 'scope', scope: nextScope } })
+          return
+        }
+        void switchScope(nextScope)
       }
 
       function requestClose() {
@@ -703,6 +766,7 @@ window.__ModuleLoader__.load({
 
       async function continueAfterUnsaved(next) {
         if (next.type === 'switch') await openFile(next.path)
+        else if (next.type === 'scope') await switchScope(next.scope)
         else if (next.type === 'close') onClose()
         else if (next.type === 'create') await createNote()
         else if (next.type === 'reload') await reloadFromDisk()
@@ -827,13 +891,46 @@ window.__ModuleLoader__.load({
             : warning
               ? `${t('autoHint')} ${run.warning}`
               : t('autoHint')
+        const projects = catalog.projects ?? []
+        const isProjectScope = scopeId !== 'global'
+        const projectTabTarget = isProjectScope ? scopeId : projects[0]?.path
         const summaryEntry = files.find(file => file.path === 'memory_summary.md')
-        const backup = automation.summaryBackup
-        const canRestore = backup !== null && backup !== undefined && summaryEntry !== undefined
-          && summaryEntry.revision === backup.replacedRevision
+        const summaryBackup = automation.summaryBackup
+        const canRestoreSummary = summaryBackup !== null && summaryBackup !== undefined && summaryEntry !== undefined
+          && summaryEntry.revision === summaryBackup.replacedRevision
           && !busy
           && !(isDirty && currentPath === 'memory_summary.md')
+        const handbookEntry = files.find(file => file.path === 'MEMORY.md')
+        const handbookBackup = automation.handbookBackup
+        const canRestoreHandbook = handbookBackup !== null && handbookBackup !== undefined && handbookEntry !== undefined
+          && handbookEntry.revision === handbookBackup.replacedRevision
+          && !busy
+          && !(isDirty && currentPath === 'MEMORY.md')
         return h('nav', { className: 'dshmem-side', 'aria-label': t('sidebarLabel') },
+          h('div', { className: 'dshmem-scopetabs', role: 'tablist', 'aria-label': t('scopeLabel') },
+            h('button', {
+              type: 'button',
+              role: 'tab',
+              className: `dshmem-scopetab${scopeId === 'global' ? ' is-active' : ''}`,
+              'aria-selected': scopeId === 'global',
+              onClick: () => requestScope('global'),
+            }, t('scopeGlobal')),
+            h('button', {
+              type: 'button',
+              role: 'tab',
+              className: `dshmem-scopetab${isProjectScope ? ' is-active' : ''}`,
+              'aria-selected': isProjectScope,
+              disabled: projectTabTarget === undefined,
+              title: projectTabTarget === undefined ? t('scopeNoProjectHint') : undefined,
+              onClick: () => { if (projectTabTarget !== undefined) requestScope(projectTabTarget) },
+            }, t('scopeProject'))),
+          projectTabTarget === undefined && h('div', { className: 'dshmem-scopeempty' }, t('scopeNoProject')),
+          isProjectScope && projects.length > 1 && h('select', {
+            className: 'dshmem-scopeselect',
+            'aria-label': t('scopeProject'),
+            value: scopeId,
+            onChange: event => requestScope(event.target.value),
+          }, projects.map(project => h('option', { key: project.path, value: project.path }, `${project.title} — ${project.path}`))),
           h('div', { className: 'dshmem-side-top' },
             h('button', {
               type: 'button',
@@ -845,12 +942,18 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dshmem-autodot', 'aria-hidden': true }),
             h('span', { className: 'dshmem-autotext' }, autoText)),
           automation.enabled && h('div', { className: 'dshmem-autocost', title: t('autoCostHint') }, t('autoCostHint')),
-          canRestore && h('button', {
+          canRestoreSummary && h('button', {
             type: 'button',
             className: 'dshmem-restorebtn',
             title: t('restoreSummary'),
-            onClick: () => { void restoreSummaryBackup() },
+            onClick: () => { void restoreBackup('summary') },
           }, t('restoreSummary')),
+          canRestoreHandbook && h('button', {
+            type: 'button',
+            className: 'dshmem-restorebtn',
+            title: t('restoreHandbook'),
+            onClick: () => { void restoreBackup('handbook') },
+          }, t('restoreHandbook')),
           GROUPS.map(group => {
             const entries = files.filter(file => file.kind === group.kind)
             return h('div', { key: group.kind, className: 'dshmem-group' },
@@ -1001,7 +1104,7 @@ window.__ModuleLoader__.load({
           'aria-label': t('open'),
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
-          'data-dsh-memory-trigger': 'true',
+          'data-alice-memory-trigger': 'true',
           onClick: () => setOpen(true),
         }, h(MemoryGlyph, { size: 18 })),
         open ? ReactDOM.createPortal(h(MemoryPanel, { t, onClose: closePanel }), document.body) : null)
@@ -1010,11 +1113,11 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH, 'zh-Hans': ZH, 'zh-CN': ZH }), 'dsh-memory: dictionaries')
+        ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH, 'zh-Hans': ZH, 'zh-CN': ZH }), 'alice-memory: dictionaries')
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
           name: 'sidebar.footer.action',
-          id: 'dsh-memory',
-          order: 20,
+          id: 'alice-memory',
+          order: 0,
           inject: () => ({ t: ctx.locale.bind(NS) }),
         }, MemoryEntry))
       },
