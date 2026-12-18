@@ -13,11 +13,11 @@ dsh-market 自己的 README 说明：它是市场应用，不是目录数据源�
 
 ## 目录条目
 
-在 awesome-dsh-plugin 仓库新建 `data/plugins/poetcoder__dsh-alice-memory.yml`：
+在 awesome-dsh-plugin 仓库新建 `data/plugins/SeptMorning__dsh-alice-memory.yml`：
 
 ```yaml
-url: https://github.com/poetcoder/dsh-alice-memory
-name: poetcoder/dsh-alice-memory
+url: https://github.com/SeptMorning/dsh-alice-memory
+name: SeptMorning/dsh-alice-memory
 category: memory
 description:
   en: Local, layered memory for DeepSeek Harness with global and project scopes, automatic turn curation, and idle consolidation.
@@ -29,5 +29,6 @@ description:
 ## 当前状态
 
 - 本仓库的 `dsh.bundle` manifest、代码、命名与开源许可证已经满足格式要求；可用的目录条目就是上面这段 YAML。
-- Gitee 仓库已公开为 [poetcoder/dsh-alice-memory](https://gitee.com/poetcoder/dsh-alice-memory)。但 dsh-market 目录的 `url` 只接受 GitHub；GitHub 上的 `poetcoder/dsh-alice-memory` 目前尚不存在，本机也没有可用的 GitHub 发布凭据。
-- 接下来的两步是：先将仓库公开到 GitHub（`poetcoder/dsh-alice-memory`）并添加 `dsh-plugin` topic；等待仓库满一天后，把上面的条目文件提交到 awesome-dsh-plugin 的 `data/plugins/` 并发起 PR。目录合并后，dsh-market 里的搜索即可检索到它。
+- 公开 GitHub 仓库已建立：[SeptMorning/dsh-alice-memory](https://github.com/SeptMorning/dsh-alice-memory)，并已添加 `dsh-plugin` topic。Gitee 镜像为 [poetcoder/dsh-alice-memory](https://gitee.com/poetcoder/dsh-alice-memory)。
+- 新仓库创建于 2026-12-19 00:09（北京时间）。贡献要求仓库至少创建满一天，因此最早到 **2026-12-20 00:09（北京时间）** 才能提交目录 PR。
+- 满一天后，把上面的条目文件提交到 awesome-dsh-plugin 的 `data/plugins/` 并发起 PR。目录合并后，dsh-market 里的搜索即可检索到它。

@@ -29,10 +29,12 @@ Alice 来自古法语 *Aliz* / *Aalis*，源头可追溯到古高地德语 *Adal
 需要 DeepSeek Harness `0.3.0-rc.4` 或同一小版本系列。插件已在 Windows Desktop 的该版本上验证。
 
 ```powershell
-git clone https://gitee.com/poetcoder/dsh-alice-memory.git
+git clone https://github.com/SeptMorning/dsh-alice-memory.git
 ```
 
 在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，在 **Settings → Alice Memory** 打开记忆设置页。
+
+仓库：[GitHub](https://github.com/SeptMorning/dsh-alice-memory) · [Gitee 镜像](https://gitee.com/poetcoder/dsh-alice-memory)
 
 升级时请先移除旧插件行，再安装 `dsh-alice-memory`。使用默认目录时，首次加载会把旧全局目录 `~/.dsh/memories` 迁移到 `~/.dsh/alice-memory-v2`，并接续原有记忆与自动维护状态。
 

@@ -54,10 +54,10 @@
   "author": "poetcoder",
   "repository": {
     "type": "git",
-    "url": "https://gitee.com/poetcoder/dsh-alice-memory.git"
+    "url": "https://github.com/SeptMorning/dsh-alice-memory.git"
   },
-  "homepage": "https://gitee.com/poetcoder/dsh-alice-memory#readme",
+  "homepage": "https://github.com/SeptMorning/dsh-alice-memory#readme",
   "bugs": {
-    "url": "https://gitee.com/poetcoder/dsh-alice-memory/issues"
+    "url": "https://github.com/SeptMorning/dsh-alice-memory/issues"
   }
 }
