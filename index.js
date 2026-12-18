@@ -9,10 +9,10 @@ import {
   normalizeMemoryPath,
 } from './lib/memory-store.js'
 
-export const name = 'alice-memory'
+export const name = 'dsh-alice-memory'
 export const inject = ['tools', 'systemPrompt']
 
-const API_PATH = '/alice-memory/api'
+const API_PATH = '/dsh-alice-memory/api'
 const GLOBAL_FOLDER = 'alice-memory-v2'
 const LEGACY_GLOBAL_FOLDER = 'memories'
 const LEGACY_STATE_FILE = '.dsh-memory-state.json'
@@ -609,7 +609,7 @@ export async function apply(ctx, config = {}) {
   const statePathByScope = scope => scope.statePath
 
   ctx.systemPrompt.section({
-    name: 'alice-memory:instructions',
+    name: 'dsh-alice-memory:instructions',
     order: SECTION_ORDER,
     text: context => renderMemorySection(context, { globalRoot, maxSummaryChars }),
     retirement: 'The Alice memory stores are no longer active and the alice_memory tool is unavailable. Rely on current instructions and live files.',
@@ -647,7 +647,7 @@ export async function apply(ctx, config = {}) {
       waitForAutoMemory = auto.flush
       llmCtx.effect(() => () => {
         waitForAutoMemory = async () => {}
-      }, 'alice-memory: automatic memory gate')
+      }, 'dsh-alice-memory: automatic memory gate')
     })
     ctx.on('agent/pre-step', async (_payload, next) => {
       await waitForAutoMemory()
@@ -662,6 +662,6 @@ export async function apply(ctx, config = {}) {
       path: API_PATH,
       auth: 'required',
       handler: handle,
-    }), `alice-memory: POST ${API_PATH}`)
+    }), `dsh-alice-memory: POST ${API_PATH}`)
   })
 }

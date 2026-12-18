@@ -17,10 +17,10 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate` 和 `idleMinutes`。默认路径下若新全局目录不存在而旧的 `$DSH_HOME/memories` 存在，则把旧目录重命名迁移；把旧 `.dsh-memory-state.json` 重命名为 `.alice-memory-state.json`。
 2. 创建全局 store/state，并构造 vault。`resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd。项目 store 按需创建。
-3. 注册 `alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
+3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
 5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护；同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
-6. 注入可选的 `webServer`，注册 `POST /alice-memory/api`。没有 Web 载体时工具和提示仍工作。
+6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`。没有 Web 载体时工具和提示仍工作。
 
 全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近回合的 provider/model，供闲时整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`handbookBackup`、`dirty`、`lastIdleAt`。
 
@@ -55,19 +55,19 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 ### 浏览器：`client.js`
 
-模块加载器的工厂取得 `react`、`react-dom`；`apply(ctx)` 注册中英文文案，向 `sidebar.footer.action` 注入 `order: 0` 的图标，id 为 `alice-memory`。
+模块加载器的工厂取得 `react`；`apply(ctx)` 注册中英文文案，向 `settings.section` 注册 id 为 `alice-memory` 的设置页，并以相同 id 向 `settings.section.icon` 注册设置导航图标。不再占用 `sidebar.footer.action`。
 
-- 初始打开先 `catalog`，取得全局根目录与已注册项目（按最近使用排序），默认进入最近项目；没有项目时进入全局。
-- 左侧顶部“全局/项目”页签；有多个项目时显示项目选择框。切换作用域与切换文件一样，若存在未保存修改会先询问保存、放弃或取消。
-- 面板显示自动维护状态（等待、已更新、有警告、无新内容、失败、关闭）、额外模型请求说明，以及符合条件的“恢复上次摘要”“恢复上次手册”按钮。
-- 编辑器有 `content`/`original`、版本号和未保存保护；保存/请求期间只读。当前打开的文件没有未保存修改且 revision 变化时，轮询会重新读取；有未保存修改时不会覆盖。
+- 页面安装在设置面板的 options 区，不再使用侧栏图标和全局遮罩。初始打开先 `catalog`，取得全局根目录与已注册项目（按最近使用排序），默认进入最近项目；没有项目时进入全局。
+- 顶部“全局/项目”页签；有多个项目时显示项目选择框。下面用分组的文件选择器加载摘要、手册、笔记、会话记录和技能。切换作用域与切换文件时，若存在未保存修改会先询问保存、放弃或取消。
+- 页面显示自动维护状态（等待、已更新、有警告、无新内容、失败、关闭）、额外模型请求说明，以及符合条件的“恢复上次摘要”“恢复上次手册”按钮。
+- 编辑器有 `content`/`original`、版本号和未保存保护；保存/请求期间只读。停止输入约 1.2 秒后自动保存；保存失败会显示错误并等待手动重试。当前打开的文件没有未保存修改且 revision 变化时，轮询会重新读取；有未保存修改时不会覆盖。
 - 自动更新开启时每 3.5 秒轮询 `catalog` 与当前作用域的 `list`，刷新项目列表、文件、自动维护状态和备份状态。
 
-所有 API 是 `POST /alice-memory/api`。`catalog` 无 scope；其他操作必须带 `scope`：`"global"` 或 `globalScope.state.projects` 中已注册的项目绝对路径。`list` 返回 `automation: { enabled, lastRun, summaryBackup, handbookBackup }`。`restoreSummary` 和 `restoreHandbook` 要求 `expectedRevision` 等于备份记录的 `replacedRevision` 且仍是当前版本，成功恢复后清空对应备份并把作用域置为 `dirty`。新增、更新、删除和恢复都会标记 `dirty`。
+所有 API 是 `POST /dsh-alice-memory/api`。`catalog` 无 scope；其他操作必须带 `scope`：`"global"` 或 `globalScope.state.projects` 中已注册的项目绝对路径。`list` 返回 `automation: { enabled, lastRun, summaryBackup, handbookBackup }`。`restoreSummary` 和 `restoreHandbook` 要求 `expectedRevision` 等于备份记录的 `replacedRevision` 且仍是当前版本，成功恢复后清空对应备份并把作用域置为 `dirty`。新增、更新、删除和恢复都会标记 `dirty`。
 
 ## 系统提示生命周期
 
-`alice-memory:instructions` 的 `text(context)` 在每次请求组装时同步读取：
+`dsh-alice-memory:instructions` 的 `text(context)` 在每次请求组装时同步读取：
 
 1. 全局 `memory_summary.md`；若有正文则加入 `<global_memory_summary>`。
 2. 用 `context.session.header.cwd` 解析项目根，若项目目录存在且有正文摘要，再加入 `<project_memory_summary>`。

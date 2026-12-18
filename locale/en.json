@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Alice Memory",
-    "description": "Local, layered memory for DeepSeek Harness. It curates after completed turns, consolidates while idle, and keeps global and project scopes separate. Open the sidebar panel to review and edit memory."
+    "description": "Local, layered memory for DeepSeek Harness. It curates after completed turns, consolidates while idle, and keeps global and project scopes separate. Review and edit it in Settings."
   }
 }

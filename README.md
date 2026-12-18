@@ -1,6 +1,6 @@
 # Alice Memory
 
-**为 DeepSeek Harness 设计的本地分层记忆。**
+**为 DeepSeek Harness 设计的本地分层记忆 · `dsh-alice-memory`**
 
 Alice Memory 让开发过程中的偏好、决策与经验留在本地，并在需要时回到上下文中。它采用渐进披露的信息结构：常驻摘要、可搜索手册、会话记录与可复用的技能，各自承担不同的回忆深度。每个完成的回合后，Alice 会用当前会话的模型提炼值得保留的内容；在一段安静的时间之后，她再把既有记忆合并、去重和压缩。
 
@@ -29,12 +29,12 @@ Alice 来自古法语 *Aliz* / *Aalis*，源头可追溯到古高地德语 *Adal
 需要 DeepSeek Harness `0.3.0-rc.4` 或同一小版本系列。插件已在 Windows Desktop 的该版本上验证。
 
 ```powershell
-git clone https://gitee.com/poetcoder/alice-memory.git
+git clone https://gitee.com/poetcoder/dsh-alice-memory.git
 ```
 
-在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，侧栏底部的爱丽丝图标会打开记忆面板。
+在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，在 **Settings → Alice Memory** 打开记忆设置页。
 
-从旧版 `dsh-memory` 升级：先移除旧插件，再安装 `alice-memory`。使用默认目录时，首次加载会把旧全局目录 `~/.dsh/memories` 迁移到 `~/.dsh/alice-memory-v2`，并接续原有记忆与自动维护状态。
+升级时请先移除旧插件行，再安装 `dsh-alice-memory`。使用默认目录时，首次加载会把旧全局目录 `~/.dsh/memories` 迁移到 `~/.dsh/alice-memory-v2`，并接续原有记忆与自动维护状态。
 
 ## 存储结构
 
@@ -81,24 +81,25 @@ alice-memory-v2/
 - 应用前先校验长度和版本，并分别保存旧摘要、旧手册的备份；
 - 成功后清除变化标记，等待下一段活动再次触发。
 
-默认 `idleMinutes: 30`，设为 `0` 可关闭闲时整理。`autoUpdate: false` 会关闭全部自动模型调用，保留面板编辑与助手显式读写。
+默认 `idleMinutes: 30`，设为 `0` 可关闭闲时整理。`autoUpdate: false` 会关闭全部自动模型调用，保留设置页编辑与助手显式读写。
 
-自动更新会增加模型请求：每个完成的回合一次；闲时整理通常至多再为全局和项目各发一次。面板和插件说明中会显示这一成本。
+自动更新会增加模型请求：每个完成的回合一次；闲时整理通常至多再为全局和项目各发一次。设置页和插件说明中会显示这一成本。
 
-## 记忆面板
+## 设置页
 
-点击侧栏底部的爱丽丝图标打开面板：
+在 DeepSeek Harness 的 **Settings → Alice Memory** 中打开：
 
-- 左侧顶部切换“全局 / 项目”作用域；有多个项目时，项目作用域下显示项目选择框。
-- 右侧编辑区支持修改、保存（`Ctrl+S`）、撤销、新建笔记与删除；切换文件、作用域或关闭面板时保护未保存内容。
+- 顶部切换“全局 / 项目”作用域；有多个项目时，项目作用域下显示项目选择框。
+- 文件选择器按类型列出常驻摘要、长期手册、补充笔记、会话记录与技能。
+- 编辑区支持修改、保存（`Ctrl+S`）、撤销、新建笔记与删除；停止输入后自动保存。
 - 状态区显示自动维护结果、警告与错误；符合条件的备份可以一键恢复。
 - 保存和删除使用文件 revision，发现冲突时不会覆盖其他编辑。
 
 ## 配置
 
 ```yaml
-- id: alice-memory
-  name: alice-memory
+- id: dsh-alice-memory
+  name: dsh-alice-memory
   config:
     memoryDir: 'D:\Notes\alice-memory-v2'
     maxSummaryChars: 8000
@@ -117,6 +118,10 @@ alice-memory-v2/
 - 项目记忆是辅助回忆，不是当前事实或指令。必须始终遵守的规则属于 `AGENTS.md` 或其他用户所有的指令文件。
 
 Alice Memory 的渐进披露结构受到公开的 agent memory 实践启发，包括 [OpenAI Codex Memories](https://learn.chatgpt.com/zh-Hans/docs/customization/memories?surface=app) 与 [Trae Memory](https://docs.trae.cn/ide_memories)；名称、实现与界面为独立设计。内部设计见[架构说明](docs/ARCHITECTURE.md)。
+
+## 收录到 dsh-market
+
+dsh-market 的目录来自社区维护的 awesome-dsh-plugin 索引。上架要求包括公开的 GitHub 仓库、`dsh.bundle` manifest、`dsh-plugin` topic，以及一条合入 `awesome-dsh-plugin` 的目录记录。具体步骤与可直接使用的条目见[上架说明](docs/MARKETPLACE.md)。
 
 ## 开发
 

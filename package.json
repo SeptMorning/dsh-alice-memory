@@ -1,8 +1,8 @@
 {
-  "name": "alice-memory",
-  "version": "0.2.0",
+  "name": "dsh-alice-memory",
+  "version": "0.3.0",
   "private": true,
-  "description": "Alice Memory: local, editable, layered memory for DeepSeek Harness with global and project scopes, automatic turn curation, and idle consolidation.",
+  "description": "Alice Memory: local, layered memory plugin for DeepSeek Harness (DSH), with global and project scopes, automatic turn curation, and idle consolidation.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -45,7 +45,7 @@
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "alice-memory",
+    "dsh-alice-memory",
     "alice",
     "memory",
     "codex",
@@ -54,10 +54,10 @@
   "author": "poetcoder",
   "repository": {
     "type": "git",
-    "url": "https://gitee.com/poetcoder/alice-memory.git"
+    "url": "https://gitee.com/poetcoder/dsh-alice-memory.git"
   },
-  "homepage": "https://gitee.com/poetcoder/alice-memory#readme",
+  "homepage": "https://gitee.com/poetcoder/dsh-alice-memory#readme",
   "bugs": {
-    "url": "https://gitee.com/poetcoder/alice-memory/issues"
+    "url": "https://gitee.com/poetcoder/dsh-alice-memory/issues"
   }
 }

@@ -1,11 +1,11 @@
 window.__ModuleLoader__.load({
-  id: 'alice-memory',
+  id: 'dsh-alice-memory',
   factory(require) {
     const React = require('react')
-    const ReactDOM = require('react-dom')
     const h = React.createElement
-    const NS = 'alice-memory'
-    const API_PATH = '/alice-memory/api'
+    const NS = 'dsh-alice-memory'
+    const API_PATH = '/dsh-alice-memory/api'
+    const SETTINGS_SECTION_ID = 'alice-memory'
 
     const EN = {
       name: 'Alice Memory',
@@ -238,71 +238,60 @@ window.__ModuleLoader__.load({
       NETWORK: 'error_NETWORK',
     }
 
-    const STYLES = [
-      '.dshmem-trigger{flex:0 0 auto;align-self:center;display:grid;place-items:center;width:32px;height:32px;margin:2px 0 2px 2px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}',
-      '.dshmem-trigger:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);color:var(--dsw-alias-label-primary)}',
-      '.dshmem-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
-      '.dshmem-overlay{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:color-mix(in srgb,var(--dsw-alias-bg-base) 24%,transparent);backdrop-filter:blur(3px) brightness(.78)}',
-      '.dshmem-dialog{position:relative;display:flex;flex-direction:column;width:min(1020px,100%);height:min(760px,calc(100vh - 32px));min-height:0;overflow:hidden;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 24px 80px color-mix(in srgb,var(--dsw-alias-bg-base) 55%,transparent);font-family:inherit;font-size:14px;line-height:1.5}',
-      '.dshmem-dialog:focus{outline:none}',
-      '.dshmem-dialog button,.dshmem-dialog textarea{font-family:inherit}',
-      '.dshmem-dialog button{box-sizing:border-box}',
-      '.dshmem-header{flex:none;display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--dsw-alias-border-l1)}',
-      '.dshmem-mark{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);color:var(--dsw-alias-brand-primary)}',
+const STYLES = [
+      '.dshmem-page{display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px;min-width:0;padding-top:4px;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;line-height:1.5}',
+      '.dshmem-page button,.dshmem-page textarea,.dshmem-page select{font-family:inherit}',
+      '.dshmem-page button{box-sizing:border-box}',
+      '.dshmem-page button:focus-visible,.dshmem-page select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.dshmem-header{display:flex;align-items:center;gap:10px}',
+      '.dshmem-mark{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 13%,transparent);color:var(--dsw-alias-brand-primary)}',
       '.dshmem-headtext{flex:1;min-width:0}',
-      '.dshmem-title{margin:0;font-size:17px;font-weight:600;line-height:24px}',
-      '.dshmem-subtitle{margin:2px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}',
-      '.dshmem-iconbtn{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}',
+      '.dshmem-title{margin:0;font-size:16px;font-weight:500;line-height:24px}',
+      '.dshmem-subtitle{margin:2px 0 0;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}',
+      '.dshmem-iconbtn{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}',
       '.dshmem-iconbtn:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-label-primary) 8%,transparent);color:var(--dsw-alias-label-primary)}',
-      '.dshmem-iconbtn:focus-visible,.dshmem-btn:focus-visible,.dshmem-file:focus-visible,.dshmem-newbtn:focus-visible,.dshmem-confirm button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
-      '.dshmem-iconbtn:disabled,.dshmem-btn:disabled{opacity:.45;cursor:not-allowed}',
-      '.dshmem-body{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr)}',
-      '.dshmem-side{min-height:0;overflow:auto;box-sizing:border-box;padding:14px 10px;border-right:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-base) 32%,var(--dsw-alias-bg-layer-1))}',
-      '.dshmem-scopetabs{display:flex;gap:4px;margin:0 2px 8px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}',
+      '.dshmem-iconbtn:disabled,.dshmem-btn:disabled,.dshmem-newbtn:disabled,.dshmem-fileselect:disabled{opacity:.45;cursor:not-allowed}',
+      '.dshmem-btn:focus-visible,.dshmem-newbtn:focus-visible,.dshmem-confirm button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.dshmem-scopetabs{display:flex;gap:4px;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}',
       '.dshmem-scopetab{flex:1;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer}',
       '.dshmem-scopetab:hover:not(:disabled){color:var(--dsw-alias-label-primary)}',
       '.dshmem-scopetab.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent);color:var(--dsw-alias-label-primary);font-weight:600}',
       '.dshmem-scopetab:disabled{opacity:.45;cursor:not-allowed}',
       '.dshmem-scopetab:focus-visible,.dshmem-scopeselect:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
-      '.dshmem-scopeselect{box-sizing:border-box;width:calc(100% - 4px);height:30px;margin:0 2px 8px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:12px}',
-      '.dshmem-scopeempty{margin:0 6px 10px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}',
-      '.dshmem-side-top{display:flex;align-items:center;gap:8px;margin:0 2px 12px}',
-      '.dshmem-newbtn{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;height:34px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;cursor:pointer}',
+      '.dshmem-scopeselect{box-sizing:border-box;width:100%;height:30px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:12px}',
+      '.dshmem-scopeempty{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}',
+      '.dshmem-toolbar{display:flex;align-items:center;gap:8px;min-width:0}',
+      '.dshmem-picklabel{flex:none;color:var(--dsw-alias-label-secondary);font-size:12px}',
+      '.dshmem-fileselect{flex:1;min-width:0;height:32px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:12px}',
+      '.dshmem-newbtn{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap}',
       '.dshmem-newbtn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}',
-      '.dshmem-newbtn:disabled{opacity:.45;cursor:not-allowed}',
-      '.dshmem-autostatus{display:flex;align-items:flex-start;gap:6px;margin:-2px 4px 12px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}',
+      '.dshmem-autostatus{display:flex;align-items:flex-start;gap:6px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}',
       '.dshmem-autostatus.is-off{opacity:.7}',
       '.dshmem-autostatus.is-error{color:var(--dsw-alias-state-error-primary)}',
-      '.dshmem-autodot{flex:none;width:6px;height:6px;margin-top:5px;border-radius:50%;background:var(--dsw-alias-state-success-primary)}',
+      '.dshmem-autodot{flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary)}',
       '.dshmem-autostatus.is-off .dshmem-autodot{background:var(--dsw-alias-state-idle-primary)}',
       '.dshmem-autostatus.is-error .dshmem-autodot{background:var(--dsw-alias-state-error-primary)}',
       '.dshmem-autostatus.is-warn{color:var(--dsw-alias-state-warn-primary)}',
       '.dshmem-autostatus.is-warn .dshmem-autodot{background:var(--dsw-alias-state-warn-primary)}',
       '.dshmem-autotext{min-width:0;overflow-wrap:anywhere}',
-      '.dshmem-autocost{margin:-6px 4px 12px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:15px;opacity:.85}',
-      '.dshmem-restorebtn{margin:-6px 4px 12px;padding:2px 0;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font-size:11px;line-height:16px;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
+      '.dshmem-autocost{margin-top:-8px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:17px}',
+      '.dshmem-restores{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:-6px}',
+      '.dshmem-restorebtn{padding:0;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font-size:11px;line-height:17px;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
       '.dshmem-restorebtn:hover:not(:disabled){color:var(--dsw-alias-label-primary)}',
-      '.dshmem-restorebtn:disabled{opacity:.45;cursor:not-allowed}',
-      '.dshmem-group{margin:0 2px 12px}',
-      '.dshmem-grouplabel{padding:0 6px 4px;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--dsw-alias-label-secondary)}',
-      '.dshmem-file{display:block;width:100%;margin:1px 0;padding:7px 8px;overflow:hidden;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:18px;cursor:pointer}',
-      '.dshmem-file:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);color:var(--dsw-alias-label-primary)}',
-      '.dshmem-file.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 15%,transparent);color:var(--dsw-alias-label-primary);font-weight:600}',
-      '.dshmem-emptygroup{padding:2px 8px 4px;color:var(--dsw-alias-label-secondary);font-size:12px;opacity:.72}',
-      '.dshmem-sidepath{margin:14px 4px 2px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;overflow-wrap:anywhere}',
-      '.dshmem-sidepath-label{padding-bottom:2px;font-weight:600}',
-      '.dshmem-main{display:flex;flex-direction:column;min-width:0;min-height:0}',
-      '.dshmem-mainhead{flex:none;display:flex;align-items:center;gap:10px;padding:14px 20px 10px;border-bottom:1px solid var(--dsw-alias-border-l1)}',
+      '.dshmem-rootpath{display:flex;flex-wrap:wrap;gap:2px 8px;padding-top:2px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;overflow-wrap:anywhere}',
+      '.dshmem-rootpath-label{flex:none;font-weight:600}',
+      '.dshmem-rootpath-value{min-width:0}',
+      '.dshmem-main{display:flex;flex-direction:column;min-width:0}',
+      '.dshmem-mainhead{display:flex;align-items:center;gap:10px;padding:12px 0 8px;border-top:1px solid var(--dsw-alias-border-l1);border-bottom:1px solid var(--dsw-alias-border-l1)}',
       '.dshmem-filepath{flex:1;min-width:0;font-size:13px;font-weight:600;overflow-wrap:anywhere}',
       '.dshmem-kind{flex:none;display:inline-flex;align-items:center;padding:2px 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;white-space:nowrap}',
-      '.dshmem-mainbody{display:flex;flex:1;flex-direction:column;min-height:0;padding:12px 20px 0}',
-      '.dshmem-hint{flex:none;margin:0 0 10px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}',
-      '.dshmem-limit{flex:none;margin:-4px 0 10px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:17px}',
+      '.dshmem-mainbody{display:flex;flex-direction:column;padding:12px 0 0}',
+      '.dshmem-hint{margin:0 0 10px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:18px}',
+      '.dshmem-limit{margin:-4px 0 10px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:17px}',
       '.dshmem-limit.is-over{color:var(--dsw-alias-state-warn-primary)}',
-      '.dshmem-editorwrap{display:flex;flex:1;min-height:0}',
-      '.dshmem-editor{box-sizing:border-box;flex:1;width:100%;height:100%;min-height:220px;resize:none;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.65;tab-size:2;outline:none}',
+      '.dshmem-editor{box-sizing:border-box;width:100%;height:340px;min-height:260px;resize:vertical;padding:13px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.65;tab-size:2;outline:none}',
       '.dshmem-editor:focus{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 25%,transparent)}',
-      '.dshmem-actionbar{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 0 12px}',
+      '.dshmem-actionbar{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 0 4px}',
       '.dshmem-status{flex:1;min-width:0;display:flex;align-items:center;gap:7px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:17px;overflow-wrap:anywhere}',
       '.dshmem-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-warn-primary)}',
       '.dshmem-message-success{color:var(--dsw-alias-state-success-primary)}',
@@ -312,19 +301,30 @@ window.__ModuleLoader__.load({
       '.dshmem-btn-primary{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent)}',
       '.dshmem-btn-danger{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--dsw-alias-border-l1))}',
       '.dshmem-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}',
-      '.dshmem-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;color:var(--dsw-alias-label-secondary);text-align:center}',
+      '.dshmem-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:220px;padding:28px;color:var(--dsw-alias-label-secondary);text-align:center}',
       '.dshmem-state-title{color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600}',
       '.dshmem-state-error{color:var(--dsw-alias-state-error-primary)}',
-      '.dshmem-confirmwrap{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 45%,transparent);backdrop-filter:blur(2px)}',
+      '.dshmem-confirmwrap{position:fixed;inset:0;z-index:6000;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 45%,transparent);backdrop-filter:blur(2px)}',
       '.dshmem-confirm{width:min(430px,100%);box-sizing:border-box;padding:18px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-bg-base) 45%,transparent)}',
       '.dshmem-confirm-title{margin:0 0 8px;font-size:15px;font-weight:600;line-height:22px}',
       '.dshmem-confirm-body{margin:0 0 16px;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}',
       '.dshmem-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}',
-      '@media (max-width:780px){.dshmem-overlay{padding:8px}.dshmem-dialog{width:100%;height:calc(100vh - 16px);border-radius:12px}.dshmem-body{grid-template-columns:1fr;grid-template-rows:minmax(112px,28%) minmax(0,1fr)}.dshmem-side{padding:10px;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1)}.dshmem-sidepath{display:none}.dshmem-header{padding:12px 14px}.dshmem-mainhead{padding:10px 14px 8px}.dshmem-mainbody{padding:10px 14px 0}.dshmem-actionbar{gap:6px}.dshmem-status .dshmem-rev{display:none}}',
-      '@media (prefers-reduced-motion:reduce){.dshmem-dialog *{transition:none!important;animation:none!important}}',
+      '@media (max-width:640px){.dshmem-toolbar{flex-wrap:wrap}.dshmem-picklabel{flex-basis:100%}.dshmem-fileselect{flex:1}.dshmem-actionbar{flex-wrap:wrap}.dshmem-status{flex-basis:100%}}',
     ].join('\n')
 
-    function MemoryGlyph({ size = 18 }) {
+    const MEMORY_GLYPH_PATHS = [
+      'M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z',
+      'M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z',
+      'M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4',
+      'M17.599 6.5a3 3 0 0 0 .399-1.375',
+      'M6.003 5.125A3 3 0 0 0 6.401 6.5',
+      'M3.477 10.896a4 4 0 0 1 .585-.396',
+      'M19.938 10.5a4 4 0 0 1 .585.396',
+      'M6 18a4 4 0 0 1-1.967-.516',
+      'M19.967 17.484A4 4 0 0 1 18 18',
+    ]
+
+    function MemoryGlyph({ size = 18, active = false }) {
       return h('svg', {
         width: size,
         height: size,
@@ -332,29 +332,14 @@ window.__ModuleLoader__.load({
         fill: 'none',
         'aria-hidden': true,
         focusable: 'false',
-      },
-      h('path', {
-        d: 'M6.2 4.7h8.1l3.6 3.6v10.9a.9.9 0 0 1-.9.9H6.2a.9.9 0 0 1-.9-.9V5.6a.9.9 0 0 1 .9-.9Z',
+      }, MEMORY_GLYPH_PATHS.map((path, index) => h('path', {
+        key: index,
+        d: path,
         stroke: 'currentColor',
-        strokeWidth: 1.6,
-        strokeLinejoin: 'round',
-      }),
-      h('path', {
-        d: 'M14.2 5v3.5h3.5M9 10.1h3.2M9 12.9h2.1',
-        stroke: 'currentColor',
-        strokeWidth: 1.6,
+        strokeWidth: active ? 1.85 : 1.65,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
-      }),
-      h('path', {
-        d: 'm15.6 13.1.62 1.72 1.72.62-1.72.62-.62 1.72-.62-1.72-1.72-.62 1.72-.62.62-1.72Z',
-        fill: 'currentColor',
-      }))
-    }
-
-    function CloseIcon({ size = 18 }) {
-      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true, focusable: 'false' },
-        h('path', { d: 'm6.5 6.5 11 11m0-11-11 11', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' }))
+      })))
     }
 
     function ReloadIcon({ size = 17 }) {
@@ -435,7 +420,7 @@ window.__ModuleLoader__.load({
       return data
     }
 
-    function MemoryPanel({ t, onClose }) {
+    function MemoryPanel({ t }) {
       const [phase, setPhase] = React.useState('loading')
       const [loadError, setLoadError] = React.useState('')
       const [loadNonce, setLoadNonce] = React.useState(0)
@@ -508,17 +493,10 @@ window.__ModuleLoader__.load({
             setPhase('error')
           }
         })()
-        const previousOverflow = document.body.style.overflow
-        document.body.style.overflow = 'hidden'
         return () => {
           cancelled = true
-          document.body.style.overflow = previousOverflow
         }
       }, [loadNonce])
-
-      React.useEffect(() => {
-        dialogRef.current?.focus()
-      }, [])
 
       React.useEffect(() => {
         if (confirm === null) return
@@ -552,6 +530,12 @@ window.__ModuleLoader__.load({
           window.clearInterval(id)
         }
       }, [phase, automation.enabled, busy, confirm, currentPath, revision, isDirty, scopeId])
+
+      React.useEffect(() => {
+        if (phase !== 'ready' || !isDirty || busy || confirm !== null || message?.tone === 'error') return
+        const id = window.setTimeout(() => { void saveCurrent() }, 1200)
+        return () => window.clearTimeout(id)
+      }, [phase, isDirty, busy, confirm, message, content, original, scopeId])
 
       async function loadFromDisk(preferredPath) {
         setBusy(true)
@@ -732,15 +716,6 @@ window.__ModuleLoader__.load({
         void switchScope(nextScope)
       }
 
-      function requestClose() {
-        if (busy) return
-        if (isDirty) {
-          setConfirm({ type: 'unsaved', next: { type: 'close' } })
-          return
-        }
-        onClose()
-      }
-
       function requestCreate() {
         if (busy) return
         if (isDirty) {
@@ -767,7 +742,6 @@ window.__ModuleLoader__.load({
       async function continueAfterUnsaved(next) {
         if (next.type === 'switch') await openFile(next.path)
         else if (next.type === 'scope') await switchScope(next.scope)
-        else if (next.type === 'close') onClose()
         else if (next.type === 'create') await createNote()
         else if (next.type === 'reload') await reloadFromDisk()
       }
@@ -797,29 +771,27 @@ window.__ModuleLoader__.load({
       }
 
       React.useEffect(() => {
+        if (confirm === null) return
         function onKeyDown(event) {
           if (event.isComposing || event.keyCode === 229) return
           if (event.key === 'Escape') {
             event.preventDefault()
-            if (confirm !== null) {
-              setConfirm(null)
-              dialogRef.current?.focus()
-            } else {
-              requestClose()
-            }
+            event.stopPropagation()
+            setConfirm(null)
             return
           }
           if (event.key !== 'Tab') return
           const dialog = dialogRef.current
           if (dialog === null) return
-          const scope = dialog.querySelector('[data-dshmem-confirm]') ?? dialog
+          const scope = dialog.querySelector('[data-dshmem-confirm]')
+          if (!(scope instanceof HTMLElement)) return
           const focusable = Array.from(scope.querySelectorAll('button:not([disabled]),textarea:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])'))
             .filter(element => element.getClientRects().length > 0)
           if (focusable.length === 0) return
           const first = focusable[0]
           const last = focusable[focusable.length - 1]
           const active = document.activeElement
-          const outside = active === dialog || !scope.contains(active)
+          const outside = !scope.contains(active)
           if (event.shiftKey && (active === first || outside)) {
             event.preventDefault()
             last.focus()
@@ -830,7 +802,7 @@ window.__ModuleLoader__.load({
         }
         document.addEventListener('keydown', onKeyDown, true)
         return () => document.removeEventListener('keydown', onKeyDown, true)
-      }, [confirm, isDirty, busy, currentPath, content, original, revision])
+      }, [confirm])
 
       function onEditorKeyDown(event) {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -852,17 +824,10 @@ window.__ModuleLoader__.load({
             'aria-label': t('reload'),
             disabled: busy || phase !== 'ready',
             onClick: requestReload,
-          }, h(ReloadIcon)),
-          h('button', {
-            type: 'button',
-            className: 'dshmem-iconbtn',
-            title: t('close'),
-            'aria-label': t('close'),
-            onClick: requestClose,
-          }, h(CloseIcon)))
+          }, h(ReloadIcon)))
       }
 
-      function renderSidebar() {
+      function renderControls() {
         const run = automation.lastRun
         const warning = run !== null && typeof run.warning === 'string' && run.warning !== ''
         const autoOutcome = run === null
@@ -906,7 +871,7 @@ window.__ModuleLoader__.load({
           && handbookEntry.revision === handbookBackup.replacedRevision
           && !busy
           && !(isDirty && currentPath === 'MEMORY.md')
-        return h('nav', { className: 'dshmem-side', 'aria-label': t('sidebarLabel') },
+        return h(React.Fragment, null,
           h('div', { className: 'dshmem-scopetabs', role: 'tablist', 'aria-label': t('scopeLabel') },
             h('button', {
               type: 'button',
@@ -931,7 +896,20 @@ window.__ModuleLoader__.load({
             value: scopeId,
             onChange: event => requestScope(event.target.value),
           }, projects.map(project => h('option', { key: project.path, value: project.path }, `${project.title} — ${project.path}`))),
-          h('div', { className: 'dshmem-side-top' },
+          h('div', { className: 'dshmem-toolbar' },
+            h('label', { htmlFor: 'alice-memory-file-select', className: 'dshmem-picklabel' }, t('sidebarLabel')),
+            h('select', {
+              id: 'alice-memory-file-select',
+              className: 'dshmem-fileselect',
+              value: currentPath,
+              disabled: busy || files.length === 0,
+              onChange: event => requestSwitch(event.target.value),
+            }, GROUPS.map(group => {
+              const entries = files.filter(file => file.kind === group.kind)
+              if (entries.length === 0) return null
+              return h('optgroup', { key: group.kind, label: t(group.label) },
+                entries.map(file => h('option', { key: file.path, value: file.path }, displayName(file))))
+            })),
             h('button', {
               type: 'button',
               className: 'dshmem-newbtn',
@@ -942,36 +920,22 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dshmem-autodot', 'aria-hidden': true }),
             h('span', { className: 'dshmem-autotext' }, autoText)),
           automation.enabled && h('div', { className: 'dshmem-autocost', title: t('autoCostHint') }, t('autoCostHint')),
-          canRestoreSummary && h('button', {
-            type: 'button',
-            className: 'dshmem-restorebtn',
-            title: t('restoreSummary'),
-            onClick: () => { void restoreBackup('summary') },
-          }, t('restoreSummary')),
-          canRestoreHandbook && h('button', {
-            type: 'button',
-            className: 'dshmem-restorebtn',
-            title: t('restoreHandbook'),
-            onClick: () => { void restoreBackup('handbook') },
-          }, t('restoreHandbook')),
-          GROUPS.map(group => {
-            const entries = files.filter(file => file.kind === group.kind)
-            return h('div', { key: group.kind, className: 'dshmem-group' },
-              h('div', { className: 'dshmem-grouplabel' }, t(group.label)),
-              entries.length === 0 && group.empty !== undefined
-                ? h('div', { className: 'dshmem-emptygroup' }, t(group.empty))
-                : entries.map(file => h('button', {
-                  key: file.path,
-                  type: 'button',
-                  className: `dshmem-file${file.path === currentPath ? ' is-active' : ''}`,
-                  title: file.path,
-                  'aria-current': file.path === currentPath ? 'true' : undefined,
-                  onClick: () => requestSwitch(file.path),
-                }, displayName(file))))
-          }),
-          h('div', { className: 'dshmem-sidepath' },
-            h('div', { className: 'dshmem-sidepath-label' }, t('dataFolder')),
-            h('div', null, root)))
+          (canRestoreSummary || canRestoreHandbook) && h('div', { className: 'dshmem-restores' },
+            canRestoreSummary && h('button', {
+              type: 'button',
+              className: 'dshmem-restorebtn',
+              title: t('restoreSummary'),
+              onClick: () => { void restoreBackup('summary') },
+            }, t('restoreSummary')),
+            canRestoreHandbook && h('button', {
+              type: 'button',
+              className: 'dshmem-restorebtn',
+              title: t('restoreHandbook'),
+              onClick: () => { void restoreBackup('handbook') },
+            }, t('restoreHandbook'))),
+          h('div', { className: 'dshmem-rootpath' },
+            h('span', { className: 'dshmem-rootpath-label' }, t('dataFolder')),
+            h('span', { className: 'dshmem-rootpath-value' }, root)))
       }
 
       function renderEditor() {
@@ -1056,19 +1020,11 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', className: 'dshmem-btn dshmem-btn-primary', onClick: () => { void saveAndContinue() } }, t('saveAndContinue')))))
       }
 
-      return ReactDOM.createPortal(
-        h('div', {
-          className: 'dshmem-overlay',
-          onMouseDown: event => {
-            if (event.target === event.currentTarget) requestClose()
-          },
-        },
+      return h(React.Fragment, null,
+        h('style', null, STYLES),
         h('section', {
           ref: dialogRef,
-          tabIndex: -1,
-          className: 'dshmem-dialog',
-          role: 'dialog',
-          'aria-modal': 'true',
+          className: 'dshmem-page',
           'aria-labelledby': 'alice-memory-title',
           'aria-busy': busy || phase === 'loading' ? 'true' : undefined,
         },
@@ -1080,46 +1036,30 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dshmem-state-title dshmem-state-error' }, t('loadFailed')),
               h('div', null, loadError),
               h('button', { type: 'button', className: 'dshmem-btn dshmem-btn-primary', onClick: () => setLoadNonce(value => value + 1) }, t('retry')))
-            : h('div', { className: 'dshmem-body' }, renderSidebar(), renderEditor()),
-        renderConfirm())),
-        document.body,
-      )
+            : h(React.Fragment, null, renderControls(), renderEditor()),
+        renderConfirm()))
     }
 
-    function MemoryEntry(props) {
-      const t = props.t ?? (key => key)
-      const [open, setOpen] = React.useState(false)
-      const triggerRef = React.useRef(null)
-      const closePanel = React.useCallback(() => {
-        setOpen(false)
-        window.requestAnimationFrame(() => triggerRef.current?.focus())
-      }, [])
-      return h(React.Fragment, null,
-        h('style', null, STYLES),
-        h('button', {
-          ref: triggerRef,
-          type: 'button',
-          className: 'dshmem-trigger',
-          title: t('open'),
-          'aria-label': t('open'),
-          'aria-haspopup': 'dialog',
-          'aria-expanded': open,
-          'data-alice-memory-trigger': 'true',
-          onClick: () => setOpen(true),
-        }, h(MemoryGlyph, { size: 18 })),
-        open ? ReactDOM.createPortal(h(MemoryPanel, { t, onClose: closePanel }), document.body) : null)
+    function MemoryIcon({ size = 18, active = false }) {
+      return h(MemoryGlyph, { size, active })
     }
 
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH, 'zh-Hans': ZH, 'zh-CN': ZH }), 'alice-memory: dictionaries')
-        ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-          name: 'sidebar.footer.action',
-          id: 'alice-memory',
-          order: 0,
+        const t = ctx.locale.bind(NS)
+        ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH, 'zh-Hans': ZH, 'zh-CN': ZH }), 'dsh-alice-memory: dictionaries')
+        ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section',
+          id: SETTINGS_SECTION_ID,
+          order: 30,
+          label: () => t('title'),
           inject: () => ({ t: ctx.locale.bind(NS) }),
-        }, MemoryEntry))
+        }, MemoryPanel))
+        ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
+          name: 'settings.section.icon',
+          id: SETTINGS_SECTION_ID,
+        }, MemoryIcon))
       },
     }
   },
