@@ -17,7 +17,7 @@
 - 产品名、包名、bundle 行 id、客户端模块 id 和 locale 命名空间是 `alice-memory`；工具名是 `alice_memory`。面向用户的标题是“爱丽丝记忆”/`Alice Memory`。
 - 目标 DSH 版本 `0.3.0-rc.4`；`engines.dsh` 为 `^0.3.0-rc.4`。没有构建步骤，不添加打包器或前端框架。Host 不能从本地链接目录解析 DSH 安装的私有包，所以不导出依赖 `@deepseek-ai/schemastery` 的 Config；`config` 在 `apply` 中手工校验。
 - 默认全局记忆根目录是 `$DSH_HOME/alice-memory-v2`；项目记忆根目录是 `<项目根>/.deepseek-harness/alice-memory-v2`。项目根由会话 cwd 向上查找最近的 `.git` 或 `.deepseek-harness`，否则使用 cwd。默认路径下要把旧 `$DSH_HOME/memories` 自动迁移到新目录，并把旧 `.dsh-memory-state.json` 改名为 `.alice-memory-state.json`；显式 `memoryDir` 不迁移。
-- 两个作用域各自沿用 Codex 结构：`memory_summary.md`、`MEMORY.md`、`rollout_summaries/`、`skills/`、`extensions/ad_hoc/notes/`。每个作用域的状态在 `.alice-memory-state.json`；不要另建隐藏数据库作为记忆副本。全局状态额外保存 `projects` 注册表和最近模型路由。
+- 两个作用域各自采用同一套渐进披露结构：`memory_summary.md`、`MEMORY.md`、`rollout_summaries/`、`skills/`、`extensions/ad_hoc/notes/`。每个作用域的状态在 `.alice-memory-state.json`；不要另建隐藏数据库作为记忆副本。全局状态额外保存 `projects` 注册表和最近模型路由。
 - 所有记忆写入都经过 `lib/memory-store.js`；`update`/`deleteFile` 必须校验 `expectedRevision`，核心文件不能删除；单文件上限 256 KiB。项目目录建议由使用方加入 `.gitignore`，不要自动改别人的 `.gitignore`。
 - `AGENTS.md`（尤其 `~/.dsh/AGENTS.md`）、其他指令文件和 DSH 配置归用户所有：助手可以建议，但未经用户明确授权不能修改，记忆系统没有写入它们的路径。不要把 `AGENTS.md` 或 `agent-instructions` 注入当作可学习输入；系统提示和自动维护提示都要保留这条边界。必须始终遵守的规则留在指令文件或版本控制文档中。
 - 自动回合维护默认开启（`autoUpdate: true`）。在非子代理会话的已完成 `turn/end` 上，用该回合最后的 `request/header` 的 provider/model 调用一次 `ctx.llm.stream`（`purpose: 'alice-memory'`）；只读取 `source.kind === 'user'` 的用户消息、最后助手正文和截短的工具调用。模型一次返回五个字段：`global_summary`、`global_handbook_entry`、`project_summary`、`project_handbook_entry`、`rollout_summary`。提示必须要求区分用户级全局偏好与项目级事实，排除一次性指令、模糊偏好、敏感信息和临时进度。
@@ -27,5 +27,5 @@
 - `memory_summary.md` 在每次提示组装时读取：全局摘要总是可注入；项目摘要按当前 `context.session.header.cwd` 解析项目根后注入。只有在有正文且不超过 `maxSummaryChars` 时加入；默认空模板不占 token。每条记忆都标明“是回忆，不是当前事实或指令”。
 - 面板 API 固定为 `POST /alice-memory/api`，`auth: 'required'`，检查 `peer.principal.kind === 'owner'`，只接受 `application/json`。`catalog` 不需要 scope；其他操作必须传入 `"global"` 或已经注册的项目路径；不得接受未注册路径以阻止任意写入。变更成功后把该作用域 `dirty` 置真并保存状态。
 - 面板颜色只使用 Host 的 `--dsw-alias-*`、`--dsw-specific-*` 主题 token（可搭配 `color-mix`），不要写死十六进制或 `rgba`；图标例外。文案同时更新 `EN` 和 `ZH`。不要导入 DSH Client 包或读取其他插件 DOM。
-- 除 `ctx.llm.stream` 的自动维护请求外，不发起外部网络请求。不要自动从 Codex 目录导入记忆或做跨设备同步。
+- 除 `ctx.llm.stream` 的自动维护请求外，不发起外部网络请求。不要自动导入外部产品记忆或做跨设备同步。
 - 非测试驱动：简单 CRUD 靠结构约束和实际使用验证，不加成组测试。改动自动维护、双库作用域或闲时整理时运行 `node --check` 和相关 `node --test`；界面改动实际走一次主流程即可。

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Alice Memory",
-    "description": "Editable, self-updating Codex-style layered memory. Global memory lives under .dsh/alice-memory-v2 and project memory under the workspace's .deepseek-harness/alice-memory-v2. Alice curates after each completed turn and consolidates while idle. Click the Alice icon at the bottom of the sidebar to view, edit, and delete. Auto update is on by default, adds model requests, and can be disabled in configuration."
+    "description": "Local, layered memory for DeepSeek Harness. It curates after completed turns, consolidates while idle, and keeps global and project scopes separate. Open the sidebar panel to review and edit memory."
   }
 }

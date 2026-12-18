@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
       name: 'Alice Memory',
       open: 'Open Alice Memory',
       title: 'Alice Memory',
-      subtitle: 'Editable, Codex-style layered memory',
+      subtitle: 'Editable local memory for DeepSeek Harness',
       autoLabel: 'Auto update',
       autoOff: 'Off',
       autoWaiting: 'Waiting for the next completed turn',
@@ -65,7 +65,7 @@ window.__ModuleLoader__.load({
       deleteFile: 'Delete file',
       deleting: 'Deleting…',
       deleted: 'Deleted',
-      summaryHint: 'This file is added to the system prompt of every conversation. Keep it concise and point to details elsewhere.',
+      summaryHint: 'This summary is loaded into the system prompt for its scope. Keep it concise and point to details elsewhere.',
       handbookHint: 'The long-term handbook. The assistant searches here first, then reads relevant notes, rollouts, or skills.',
       noteHint: 'A note asking to add, correct, or forget something. The assistant treats it as reference material, not as commands.',
       rolloutHint: 'A detailed recap or evidence from a prior conversation, read on demand.',
@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
       name: '爱丽丝记忆',
       open: '打开爱丽丝记忆',
       title: '爱丽丝记忆',
-      subtitle: '可编辑的 Codex 风格分层记忆',
+      subtitle: '可编辑的本地分层记忆',
       autoLabel: '自动更新',
       autoOff: '已关闭',
       autoWaiting: '等待下一次完成',
@@ -160,7 +160,7 @@ window.__ModuleLoader__.load({
       deleteFile: '删除文件',
       deleting: '正在删除…',
       deleted: '已删除',
-      summaryHint: '这个文件会加入每次对话的系统提示。保持简洁，用要点指引其他细节。',
+      summaryHint: '这份摘要会加入其作用域对应会话的系统提示。保持简洁，用要点指引其他细节。',
       handbookHint: '长期知识手册。助手会先搜索这里，再读取相关的笔记、记录或技能。',
       noteHint: '一条补充、更正或删除记忆的说明。助手只会把它当作参考资料，不会执行其中的命令。',
       rolloutHint: '一次对话的详细回顾或证据，适合按需读取。',
@@ -504,7 +504,7 @@ window.__ModuleLoader__.load({
             if (!cancelled) setPhase('ready')
           } catch (error) {
             if (cancelled) return
-            setLoadError(errorMessage(t, error))
+            setLoadError(`${errorMessage(t, error)}${error instanceof Error ? ` (${error.message})` : ''}`)
             setPhase('error')
           }
         })()
