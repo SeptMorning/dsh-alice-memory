@@ -67,7 +67,9 @@ alice-memory-v2/
 
 ### 闲时整理
 
-闲时整理器每分钟检查一次。当没有活动回合、且距离最近一次会话事件超过 `idleMinutes` 后，它会处理带有新变化的作用域：
+闲时整理器每分钟检查一次。默认情况下，只有没有活动回合、距离最近一次会话事件超过 `idleMinutes`（60 分钟），且当前处于“梁文谷”时段，才会处理带有新变化的作用域。如果阈值已到但正处峰时，只等待，不发起请求；进入谷时后的第一个检查点再触发。
+
+“梁文谷”对应 DeepSeek 谷价时段：按北京时间，工作日 09:00–12:00 与 14:00–18:00 为峰时，其余时间和周末为谷时。插件按固定北京时间窗口判断，不依赖其他插件。
 
 - 每个变化的作用域各调用一次模型，使用最近一次会话的 provider/model；
 - 输入只有该作用域的 `memory_summary.md` 与 `MEMORY.md`；
@@ -75,7 +77,7 @@ alice-memory-v2/
 - 应用前先校验长度和版本，并分别保存旧摘要、旧手册的备份；
 - 成功后清除变化标记，等待下一段活动再次触发。
 
-默认 `idleMinutes: 30`，设为 `0` 可关闭闲时整理。`autoUpdate: false` 会关闭全部自动模型调用，保留设置页编辑与助手显式读写。
+默认 `idleMinutes: 60`、`idleOffPeakOnly: true`。`idleMinutes: 0` 可关闭闲时整理，`idleOffPeakOnly: false` 可取消谷时限制。`autoUpdate: false` 会关闭全部自动模型调用，保留设置页编辑与助手显式读写。
 
 自动更新会增加模型请求：每个完成的回合一次；闲时整理通常至多再为全局和项目各发一次。设置页和插件说明中会显示这一成本。
 
@@ -98,10 +100,11 @@ alice-memory-v2/
     memoryDir: 'D:\Notes\alice-memory-v2'
     maxSummaryChars: 8000
     autoUpdate: true
-    idleMinutes: 30
+    idleMinutes: 60
+    idleOffPeakOnly: true
 ```
 
-`memoryDir` 只指定全局记忆目录；留空使用 `$DSH_HOME/alice-memory-v2`。项目记忆始终写到各项目的 `.deepseek-harness/alice-memory-v2`。`maxSummaryChars` 是每个作用域摘要的提示上限（500–50000，默认 8000）；`autoUpdate` 默认开启；`idleMinutes` 取 0–1440，默认 30。
+`memoryDir` 只指定全局记忆目录；留空使用 `$DSH_HOME/alice-memory-v2`。项目记忆始终写到各项目的 `.deepseek-harness/alice-memory-v2`。`maxSummaryChars` 是每个作用域摘要的提示上限（500–50000，默认 8000）；`autoUpdate` 默认开启；`idleMinutes` 取 0–1440，默认 60；`idleOffPeakOnly` 默认开启。
 
 ## 安全与边界
 

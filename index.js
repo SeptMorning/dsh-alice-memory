@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { AUTO_STATE_FILE, attachAutoMemory, loadAutoState, saveAutoState } from './lib/auto-memory.js'
+import { AUTO_STATE_FILE, IDLE_MINUTES_DEFAULT, attachAutoMemory, loadAutoState, saveAutoState } from './lib/auto-memory.js'
 import {
   MemoryStoreError,
   createMemoryStore,
@@ -21,7 +21,6 @@ const MAX_TOOL_READ_CHARS = 32000
 const SECTION_ORDER = 4500
 const TOOL_NAME = 'alice_memory'
 const TOOL_ACTIONS = ['list', 'search', 'read', 'create', 'update', 'delete']
-const DEFAULT_IDLE_MINUTES = 30
 
 const TOOL_DESCRIPTION = [
   'Read and edit the user\'s persistent Alice memory. Alice has two stores, selected with scope: "global" (stable user-wide preferences and cross-project knowledge) and "project" (facts and decisions for the current workspace).',
@@ -564,13 +563,17 @@ export async function apply(ctx, config = {}) {
   const globalRoot = resolveGlobalMemoryDir(config.memoryDir)
   const maxSummaryChars = config.maxSummaryChars ?? 8000
   const autoUpdate = config.autoUpdate ?? true
-  const idleMinutes = config.idleMinutes ?? DEFAULT_IDLE_MINUTES
+  const idleMinutes = config.idleMinutes ?? IDLE_MINUTES_DEFAULT
+  const idleOffPeakOnly = config.idleOffPeakOnly ?? true
   if (!Number.isSafeInteger(maxSummaryChars) || maxSummaryChars < 500 || maxSummaryChars > 50000) {
     throw new TypeError('maxSummaryChars must be an integer between 500 and 50000')
   }
   if (typeof autoUpdate !== 'boolean') throw new TypeError('autoUpdate must be a boolean')
   if (!Number.isSafeInteger(idleMinutes) || idleMinutes < 0 || idleMinutes > 1440) {
     throw new TypeError('idleMinutes must be an integer between 0 and 1440')
+  }
+  if (typeof idleOffPeakOnly !== 'boolean') {
+    throw new TypeError('idleOffPeakOnly must be a boolean')
   }
   const globalStore = createMemoryStore({ root: globalRoot })
   await globalStore.ensure()
@@ -622,6 +625,7 @@ export async function apply(ctx, config = {}) {
         vault,
         maxSummaryChars,
         idleMinutes,
+        idleOffPeakOnly,
         enabled: true,
       })
       waitForAutoMemory = auto.flush

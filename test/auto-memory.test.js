@@ -8,6 +8,8 @@ import {
   buildCuratorRequest,
   buildTurnDigest,
   defaultAutoState,
+  IDLE_MINUTES_DEFAULT,
+  isOffPeakPricingTime,
   parseIdleUpdate,
   parseMemoryUpdate,
   redactSecrets,
@@ -113,6 +115,17 @@ test('turn digest carries the real user request, final answer, tool activity, an
   assert.match(digest.text, /apply_patch/)
   assert.doesNotMatch(digest.text, /system instructions/)
   assert.doesNotMatch(digest.text, /Earlier note/)
+})
+
+test('idle consolidation defaults to 60 minutes and waits for off-peak Beijing time', () => {
+  assert.equal(IDLE_MINUTES_DEFAULT, 60)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T00:59:00Z')), true)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T01:00:00Z')), false)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T03:59:00Z')), false)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T04:00:00Z')), true)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T06:00:00Z')), false)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T10:00:00Z')), true)
+  assert.equal(isOffPeakPricingTime(Date.parse('2026-12-19T02:00:00Z')), true)
 })
 
 test('curator JSON accepts the five scoped fields and rejects an overlong summary', () => {
