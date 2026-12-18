@@ -9,6 +9,7 @@ import {
   buildTurnDigest,
   defaultAutoState,
   parseMemoryUpdate,
+  redactSecrets,
   runCuratorUpdate,
 } from '../lib/auto-memory.js'
 import { createMemoryStore } from '../lib/memory-store.js'
@@ -327,4 +328,46 @@ test('a failed turn is carried into the next curator pass instead of being skipp
   assert.match(secondPrompt, /SECOND TURN: ship the fix/)
   assert.equal(state.sessions['session-retry'].retryDigest, undefined)
   assert.equal(state.lastRun.outcome, 'empty')
+})
+
+test('common secrets are redacted before curation input and again before memory writes', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-memory-redact-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const store = createMemoryStore({ root })
+  await store.ensure()
+  const apiKey = 'sk-abcdefghijklmnopqrstuvwxyz123456'
+  const password = 'correct-horse-battery-staple'
+  let prompt = ''
+  const llm = streamOf(options => {
+    prompt = options.messages[0].content[0].text
+    return [
+      { type: 'text-delta', index: 0, text: JSON.stringify({
+        summary: `v1\n## User Profile\nDo not store ${apiKey} or password=${password}.\n`,
+        handbook_entry: `# Task Group: Redaction\nscope: test\napplies_to: cwd=D:\\work\n## User preferences\n- Never keep token=${apiKey}.`,
+        rollout_summary: `# Redaction check\n\npassword=${password}`,
+      }) },
+      { type: 'finish', index: 0, reason: { kind: 'stop' } },
+    ]
+  })
+  const result = await runCuratorUpdate({
+    store,
+    llm,
+    provider: 'p',
+    model: 'm',
+    sessionId: 'session-redact',
+    turn: 1,
+    digest: `User pasted ${apiKey} and password=${password}.`,
+    maxSummaryChars: 8000,
+    signal: new AbortController().signal,
+  })
+
+  assert.equal(result.outcome, 'updated')
+  assert.doesNotMatch(prompt, new RegExp(apiKey))
+  assert.doesNotMatch(prompt, new RegExp(password))
+  assert.match(prompt, /\[REDACTED\]/)
+  assert.doesNotMatch((await store.read('memory_summary.md')).content, new RegExp(apiKey))
+  assert.doesNotMatch((await store.read('memory_summary.md')).content, new RegExp(password))
+  assert.doesNotMatch((await store.read('MEMORY.md')).content, new RegExp(apiKey))
+  assert.doesNotMatch(await readFile(join(root, ...result.rolloutSummaryPath.split('/')), 'utf8'), new RegExp(password))
+  assert.equal(redactSecrets('Authorization: Bearer abcdefghijklmnopqrstuvwxyz'), 'Authorization: Bearer [REDACTED]')
 })
