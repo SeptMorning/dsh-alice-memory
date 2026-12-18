@@ -1047,13 +1047,12 @@ const STYLES = [
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        const t = ctx.locale.bind(NS)
         ctx.effect(() => ctx.locale.register(NS, { en: EN, zh: ZH, 'zh-Hans': ZH, 'zh-CN': ZH }), 'dsh-alice-memory: dictionaries')
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
           id: SETTINGS_SECTION_ID,
           order: 30,
-          label: () => t('title'),
+          label: () => ctx.locale.bind(NS)('title'),
           inject: () => ({ t: ctx.locale.bind(NS) }),
         }, MemoryPanel))
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
