@@ -46,7 +46,7 @@ window.__ModuleLoader__.load({
       close: 'Close memory panel',
       newNote: 'New note',
       created: 'Created a new note',
-      groupSummary: 'Always loaded',
+      groupSummary: 'Memory summary',
       groupHandbook: 'Handbook',
       groupNotes: 'Notes',
       groupRollouts: 'Rollout summaries',
@@ -72,8 +72,8 @@ window.__ModuleLoader__.load({
       deleteFile: 'Delete file',
       deleting: 'Deleting…',
       deleted: 'Deleted',
-      summaryHint: 'This summary is loaded into the system prompt for its scope. Keep it concise and point to details elsewhere.',
-      handbookHint: 'The long-term handbook. The assistant searches here first, then reads relevant notes, rollouts, or skills.',
+      summaryHint: 'A short overview of this scope. It is not injected into prompts; the assistant reads it on demand with alice_memory.',
+      handbookHint: 'Time-sliced long-term handbook. Each consolidation adds a new slice; keyword search returns the newest matches first.',
       noteHint: 'A note asking to add, correct, or forget something. The assistant treats it as reference material, not as commands.',
       rolloutHint: 'A detailed recap or evidence from a prior conversation, read on demand.',
       skillHint: 'Reusable procedures and guidance. The entry point is usually SKILL.md.',
@@ -83,8 +83,8 @@ window.__ModuleLoader__.load({
       kindRollout: 'Rollout',
       kindSkill: 'Skill',
       chars: 'characters',
-      summaryLimit: 'Up to {max} characters are added to the prompt.',
-      summaryOverLimit: 'This summary exceeds the prompt limit; only the first {max} characters are added.',
+      summaryLimit: 'Up to {max} characters allowed for the summary.',
+      summaryOverLimit: 'The summary exceeds the {max}-character limit; consolidation should shorten it.',
       dataFolder: 'Data folder',
       noChanges: 'No unsaved changes',
       noFile: 'Choose a file to start editing.',
@@ -153,7 +153,7 @@ window.__ModuleLoader__.load({
       close: '关闭记忆面板',
       newNote: '新建笔记',
       created: '已新建笔记',
-      groupSummary: '常驻摘要',
+      groupSummary: '记忆摘要',
       groupHandbook: '长期手册',
       groupNotes: '补充笔记',
       groupRollouts: '会话记录',
@@ -179,19 +179,19 @@ window.__ModuleLoader__.load({
       deleteFile: '删除文件',
       deleting: '正在删除…',
       deleted: '已删除',
-      summaryHint: '这份摘要会加入其作用域对应会话的系统提示。保持简洁，用要点指引其他细节。',
-      handbookHint: '长期知识手册。助手会先搜索这里，再读取相关的笔记、记录或技能。',
+      summaryHint: '该作用域的简短当前概览。不会自动注入提示；助手需要时用 alice_memory 读取。',
+      handbookHint: '长期手册按时间分片：每次整理新增一个时间片，不重写旧片；关键词检索按时间从新到旧返回。',
       noteHint: '一条补充、更正或删除记忆的说明。助手只会把它当作参考资料，不会执行其中的命令。',
       rolloutHint: '一次对话的详细回顾或证据，适合按需读取。',
       skillHint: '可复用的步骤和说明。入口通常是 SKILL.md。',
-      kindSummary: '常驻摘要',
+      kindSummary: '记忆摘要',
       kindHandbook: '长期手册',
       kindNote: '笔记',
       kindRollout: '会话记录',
       kindSkill: '技能',
       chars: '字符',
-      summaryLimit: '最多 {max} 个字符会加入提示。',
-      summaryOverLimit: '摘要超过上限，只会加入前 {max} 个字符。',
+      summaryLimit: '摘要最多允许 {max} 个字符。',
+      summaryOverLimit: '摘要超过 {max} 个字符上限，整理时需要缩短。',
       dataFolder: '数据目录',
       noChanges: '没有未保存的修改',
       noFile: '选择一个文件开始编辑。',
@@ -460,7 +460,7 @@ const STYLES = [
       const [loadNonce, setLoadNonce] = React.useState(0)
       const [files, setFiles] = React.useState([])
       const [root, setRoot] = React.useState('')
-      const [maxSummaryChars, setMaxSummaryChars] = React.useState(8000)
+      const [maxSummaryChars, setMaxSummaryChars] = React.useState(2000)
       const [automation, setAutomation] = React.useState({ enabled: false, lastRun: null })
       const [catalog, setCatalog] = React.useState({ globalRoot: '', projects: [] })
       const [scopeId, setScopeId] = React.useState('global')
