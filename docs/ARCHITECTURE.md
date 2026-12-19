@@ -16,10 +16,10 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 `apply(ctx, config)`：
 
 1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate`、`idleMinutes` 和 `idleOffPeakOnly`。
-2. 创建全局 store/state，并构造 vault。`resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd。项目 store 按需创建。
+2. 创建全局 store/state，并构造 vault。`lib/project-root.js` 的 `resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd；提示、工具和自动维护共用这一实现。项目 store 按需创建。
 3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
-5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护，把 `resolveProjectRoot` 作为 `projectRootFor` 传入；同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
+5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护；自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
 6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`。没有 Web 载体时工具和提示仍工作。
 
 全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近回合的 provider/model，供闲时整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`handbookBackup`、`dirty`、`lastIdleAt`。

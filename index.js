@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { AUTO_STATE_FILE, IDLE_MINUTES_DEFAULT, attachAutoMemory, loadAutoState, saveAutoState } from './lib/auto-memory.js'
+import { resolveProjectRoot } from './lib/project-root.js'
 import {
   MemoryStoreError,
   createMemoryStore,
@@ -110,20 +111,6 @@ function resolveGlobalMemoryDir(configured) {
 
 function projectStoreDir(projectPath) {
   return join(projectPath, PROJECT_FOLDER, GLOBAL_FOLDER)
-}
-
-/** Use the nearest enclosing git or .deepseek-harness directory as the project root. */
-function resolveProjectRoot(cwd) {
-  if (typeof cwd !== 'string' || cwd === '') return undefined
-  let directory = resolve(cwd)
-  for (;;) {
-    if (existsSync(join(directory, '.git')) || existsSync(join(directory, PROJECT_FOLDER))) {
-      return directory
-    }
-    const parent = dirname(directory)
-    if (parent === directory) return resolve(cwd)
-    directory = parent
-  }
 }
 
 function summaryHasBody(text) {
@@ -623,7 +610,6 @@ export async function apply(ctx, config = {}) {
         ctx: llmCtx,
         llm: llmCtx.llm,
         vault,
-        projectRootFor: resolveProjectRoot,
         maxSummaryChars,
         idleMinutes,
         idleOffPeakOnly,
