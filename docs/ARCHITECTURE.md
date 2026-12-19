@@ -19,7 +19,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 2. 创建全局 store/state，并构造 vault。`resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd。项目 store 按需创建。
 3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
-5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护；同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
+5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护，把 `resolveProjectRoot` 作为 `projectRootFor` 传入；同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
 6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`。没有 Web 载体时工具和提示仍工作。
 
 全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近回合的 provider/model，供闲时整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`handbookBackup`、`dirty`、`lastIdleAt`。
@@ -47,7 +47,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 #### 闲时整理
 
-- `session/event` 监听器记录 `activityVersion`、`lastActivityAt`，用 `turn/start`/`turn/end` 维护活动会话集合。`setInterval` 每 60 秒检查一次；通过 `ctx.effect` 清理。
+- `session/event` 监听器记录 `activityVersion`、`lastActivityAt`，用 `turn/start`/`turn/end` 维护活动会话集合。启动时用 `sessions[*].updatedAt` 的最大值恢复 `lastActivityAt`，重载不会清零空闲等待。`setInterval` 每 60 秒检查一次；通过 `ctx.effect` 清理。
 - 只有 `autoUpdate` 开启、没有活动回合、距最近事件至少 `idleMinutes` 分钟（默认 60）时才尝试；默认 `idleOffPeakOnly: true`，还会等待“梁文谷”时段：北京时间工作日 09:00–12:00、14:00–18:00 为峰，其余时间和周末为谷。已到阈值但正处峰时只等待，不标记为已处理，进入谷时后的检查再触发。每个活动版本只处理一次。
 - 读取全局与所有已注册项目的状态，只对 `dirty === true` 的作用域发请求。每个作用域各一次独立的 `ctx.llm.stream`（`purpose: 'alice-memory-idle'`），使用 `lastRoute` 的 provider/model；输入只有该作用域的 `memory_summary.md` 和 `MEMORY.md`。
 - 模型只返回 `summary`、`handbook` 两个可选完整替换文本；无改进则为 `null`。提示要求合并重叠 Task Group、去重、压缩陈旧内容并保留仍有效的事实；不发明新内容，也不读新对话。

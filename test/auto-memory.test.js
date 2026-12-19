@@ -52,7 +52,6 @@ async function makeScopes(t) {
   const vault = {
     globalScope,
     projects: new Map([[projectRoot, projectScope]]),
-    projectRootFor: cwd => cwd,
     async getProject() { return projectScope },
   }
   return {
@@ -126,6 +125,48 @@ test('idle consolidation defaults to 60 minutes and waits for off-peak Beijing t
   assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T06:00:00Z')), false)
   assert.equal(isOffPeakPricingTime(Date.parse('2026-12-18T10:00:00Z')), true)
   assert.equal(isOffPeakPricingTime(Date.parse('2026-12-19T02:00:00Z')), true)
+})
+
+test('idle time resumes from the persisted session clock after a plugin reload', async (t) => {
+  const env = await makeScopes(t)
+  env.globalState.sessions['before-reload'] = {
+    lastTurnSeq: 5,
+    updatedAt: Date.now() - 61 * 60_000,
+  }
+  env.globalState.lastRoute = { provider: 'p', model: 'm' }
+  env.globalState.dirty = true
+  const cleanups = []
+  const ctx = {
+    effect(effect) { const cleanup = effect(); if (typeof cleanup === 'function') cleanups.push(cleanup); return cleanup },
+    on() { return () => {} },
+  }
+  const originalSetInterval = globalThis.setInterval
+  const ticks = []
+  globalThis.setInterval = (callback) => { ticks.push(callback); return { unref() {} } }
+  t.after(() => { globalThis.setInterval = originalSetInterval; for (const cleanup of cleanups) cleanup() })
+  let calls = 0
+  const llm = streamOf(() => {
+    calls++
+    return [
+      { type: 'text-delta', index: 0, text: JSON.stringify({ summary: null, handbook: null }) },
+      { type: 'finish', index: 0, reason: { kind: 'stop' } },
+    ]
+  })
+  const auto = attachAutoMemory({
+    ctx,
+    llm,
+    vault: env.vault,
+    projectRootFor: cwd => cwd,
+    maxSummaryChars: 8000,
+    idleMinutes: 60,
+    idleOffPeakOnly: false,
+    enabled: true,
+  })
+  ticks[0]()
+  await auto.flush()
+  assert.equal(calls, 1)
+  assert.equal(env.globalState.dirty, false)
+  assert.equal(env.globalState.lastRun.kind, 'idle')
 })
 
 test('curator JSON accepts the five scoped fields and rejects an overlong summary', () => {
@@ -289,6 +330,7 @@ test('completed turns trigger one curator pass, persist both scopes, and never r
     ctx,
     llm,
     vault: env.vault,
+    projectRootFor: cwd => cwd,
     maxSummaryChars: 8000,
     idleMinutes: 0,
     enabled: true,
@@ -353,6 +395,7 @@ test('a failed turn is carried into the next curator pass instead of being skipp
     ctx,
     llm,
     vault: env.vault,
+    projectRootFor: cwd => cwd,
     maxSummaryChars: 8000,
     idleMinutes: 0,
     enabled: true,

@@ -623,6 +623,7 @@ export async function apply(ctx, config = {}) {
         ctx: llmCtx,
         llm: llmCtx.llm,
         vault,
+        projectRootFor: resolveProjectRoot,
         maxSummaryChars,
         idleMinutes,
         idleOffPeakOnly,
