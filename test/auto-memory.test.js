@@ -12,9 +12,11 @@ import {
   isOffPeakPricingTime,
   parseIdleUpdate,
   parseMemoryUpdate,
+  pruneRolloutSummaries,
   redactSecrets,
+  ROLLOUT_RETENTION_LIMIT,
   runCuratorUpdate,
-  runIdleConsolidation,
+  runConsolidation,
 } from '../lib/auto-memory.js'
 import { createMemoryStore } from '../lib/memory-store.js'
 
@@ -489,7 +491,7 @@ test('idle consolidation can compact the existing summary and handbook with back
       { type: 'finish', index: 0, reason: { kind: 'stop' } },
     ]
   })
-  const result = await runIdleConsolidation({
+  const result = await runConsolidation({
     store: env.projectStore,
     scopeKind: 'project',
     llm,
@@ -505,10 +507,191 @@ test('idle consolidation can compact the existing summary and handbook with back
   assert.equal(result.summaryUpdated, true)
   assert.equal(result.handbookUpdated, true)
   assert.equal(captured.purpose, 'alice-memory-idle')
-  assert.match(captured.system, /idle memory consolidator/i)
+  assert.match(captured.system, /memory consolidator/i)
   assert.equal(summaryBackup.content, originalSummary.content)
   assert.equal(handbookBackup.content, originalHandbook.content)
   assert.equal(handbookBackup.replacedRevision, (await env.projectStore.read('MEMORY.md')).revision)
   assert.match((await env.projectStore.read('memory_summary.md')).content, /Compact overview/)
   assert.match((await env.projectStore.read('MEMORY.md')).content, /One merged fact/)
+})
+
+test('manual consolidation runs immediately for one scope with auto updates disabled', async (t) => {
+  const env = await makeScopes(t)
+  const cleanups = []
+  const listeners = new Map()
+  const ctx = {
+    effect(effect) { const cleanup = effect(); if (typeof cleanup === 'function') cleanups.push(cleanup); return cleanup },
+    on(name, listener) { listeners.set(name, listener); return () => {} },
+  }
+  let calls = 0
+  let captured
+  let summaryBackup
+  const llm = streamOf(options => {
+    calls++
+    captured = options
+    return [
+      { type: 'text-delta', index: 0, text: JSON.stringify({
+        summary: 'v1\n## Project\nTidied overview.',
+        handbook: '# Task Group: Login\nscope: Auth\napplies_to: cwd=D:\\work\\app\n## Reusable knowledge\n- Tidied fact.',
+      }) },
+      { type: 'finish', index: 0, reason: { kind: 'stop' } },
+    ]
+  })
+  const auto = attachAutoMemory({
+    ctx,
+    llm,
+    vault: env.vault,
+    maxSummaryChars: 8000,
+    idleMinutes: 60,
+    enabled: false,
+  })
+  env.projectState.dirty = true
+  env.globalState.dirty = true
+  const emit = listeners.get('session/event')
+  emit(
+    { id: 'session-ui', header: { origin: undefined } },
+    { type: 'request/header', data: { header: { config: { provider: 'deepseek-official', model: 'deepseek-flash' } } } },
+  )
+  assert.deepEqual(env.globalState.lastRoute, { provider: 'deepseek-official', model: 'deepseek-flash' })
+  await auto.flush()
+  const persisted = JSON.parse(await readFile(env.globalStatePath, 'utf8'))
+  assert.deepEqual(persisted.lastRoute, { provider: 'deepseek-official', model: 'deepseek-flash' })
+
+  const summaryBefore = await env.projectStore.read('memory_summary.md')
+  const result = await auto.consolidate(env.projectScope)
+
+  assert.equal(calls, 1)
+  assert.equal(captured.provider, 'deepseek-official')
+  assert.equal(captured.model, 'deepseek-flash')
+  assert.equal(captured.purpose, 'alice-memory-manual')
+  assert.equal(result.outcome, 'updated')
+  assert.equal(result.summaryUpdated, true)
+  assert.equal(result.handbookUpdated, true)
+  assert.equal(env.projectState.dirty, false)
+  assert.equal(env.globalState.dirty, true)
+  assert.equal(env.projectState.lastRun.kind, 'manual')
+  assert.equal(env.projectState.lastRun.outcome, 'updated')
+  assert.match((await env.projectStore.read('memory_summary.md')).content, /Tidied overview/)
+  summaryBackup = env.projectState.summaryBackup
+  assert.equal(summaryBackup.content, summaryBefore.content)
+  assert.equal(summaryBackup.replacedRevision, (await env.projectStore.read('memory_summary.md')).revision)
+  const saved = JSON.parse(await readFile(env.projectStatePath, 'utf8'))
+  assert.equal(saved.dirty, false)
+  assert.equal(saved.summaryBackup.replacedRevision, summaryBackup.replacedRevision)
+  for (const cleanup of cleanups) cleanup()
+})
+
+test('manual consolidation needs a model route and rejects a duplicate request for the same scope', async (t) => {
+  const env = await makeScopes(t)
+  const cleanups = []
+  const ctx = {
+    effect(effect) { const cleanup = effect(); if (typeof cleanup === 'function') cleanups.push(cleanup); return cleanup },
+    on() { return () => {} },
+  }
+  let startedResolve
+  const started = new Promise(resolve => { startedResolve = resolve })
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const llm = {
+    async *stream() {
+      startedResolve()
+      await gate
+      yield { type: 'text-delta', index: 0, text: JSON.stringify({ summary: 'v1\n## Project\nCompacted.', handbook: null }) }
+      yield { type: 'finish', index: 0, reason: { kind: 'stop' } }
+    },
+  }
+  const auto = attachAutoMemory({ ctx, llm, vault: env.vault, maxSummaryChars: 8000, idleMinutes: 0, enabled: false })
+
+  await assert.rejects(auto.consolidate(env.projectScope), error => error.code === 'NO_ROUTE')
+  env.globalState.lastRoute = { provider: 'p', model: 'm' }
+  env.projectState.dirty = true
+  const first = auto.consolidate(env.projectScope)
+  await started
+  await assert.rejects(auto.consolidate(env.projectScope), error => error.code === 'CONSOLIDATION_IN_PROGRESS')
+  let flushed = false
+  const flush = auto.flush().then(() => { flushed = true })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(flushed, false)
+  release()
+  assert.equal((await first).outcome, 'updated')
+  await flush
+  assert.equal(flushed, true)
+  assert.equal(env.projectState.dirty, false)
+  const second = await auto.consolidate(env.projectScope)
+  assert.equal(second.outcome, 'empty')
+  for (const cleanup of cleanups) cleanup()
+})
+
+test('rollout retention keeps the newest files and deletes only the overflow', async (t) => {
+  const env = await makeScopes(t)
+  assert.equal(ROLLOUT_RETENTION_LIMIT, 1000)
+  for (let index = 1; index <= 5; index++) {
+    await env.projectStore.create(`rollout_summaries/2026-12-19T10-00-0${index}-auto.md`, `# ${index}\n\nDetail ${index}.\n`)
+  }
+  await env.projectStore.create('skills/login/SKILL.md', '# Login\n\nKeep this skill.\n')
+
+  assert.equal(await pruneRolloutSummaries(env.projectStore, 3), 2)
+  const paths = (await env.projectStore.list()).map(file => file.path)
+  assert.deepEqual(paths.filter(path => path.startsWith('rollout_summaries/')).sort(), [
+    'rollout_summaries/2026-12-19T10-00-03-auto.md',
+    'rollout_summaries/2026-12-19T10-00-04-auto.md',
+    'rollout_summaries/2026-12-19T10-00-05-auto.md',
+  ])
+  assert.ok(paths.includes('skills/login/SKILL.md'))
+  assert.equal(await pruneRolloutSummaries(env.projectStore, 3), 0)
+})
+
+test('a completed consolidation keeps recent rollout summaries instead of clearing them', async (t) => {
+  const env = await makeScopes(t)
+  await env.projectStore.create('rollout_summaries/old-a.md', '# A\n\nA detail.\n')
+  await env.projectStore.create('rollout_summaries/old-b.md', '# B\n\nB detail.\n')
+  const summaryBefore = await env.projectStore.read('memory_summary.md')
+  const noChange = textStream(JSON.stringify({ summary: null, handbook: null }))
+  const result = await runConsolidation({
+    store: env.projectStore,
+    scopeKind: 'project',
+    llm: noChange,
+    provider: 'p',
+    model: 'm',
+    maxSummaryChars: 8000,
+    signal: new AbortController().signal,
+  })
+
+  assert.equal(result.outcome, 'empty')
+  assert.equal(result.rolloutSummariesPruned, undefined)
+  const paths = (await env.projectStore.list()).map(file => file.path)
+  assert.ok(paths.includes('rollout_summaries/old-a.md'))
+  assert.ok(paths.includes('rollout_summaries/old-b.md'))
+  assert.equal((await env.projectStore.read('memory_summary.md')).revision, summaryBefore.revision)
+})
+
+test('a curator summary that only reorders existing lines is not written again', async (t) => {
+  const env = await makeScopes(t)
+  const seed = await env.projectStore.read('memory_summary.md')
+  const summary = 'v1\n## Notes\n- First fact.\n- Second fact.\n'
+  await env.projectStore.update('memory_summary.md', summary, seed.revision)
+  const before = await env.projectStore.read('memory_summary.md')
+  const llm = textStream(JSON.stringify({
+    global_summary: null,
+    global_handbook_entry: null,
+    project_summary: 'v1\n## Notes\n- Second fact.\n- First fact.\n',
+    project_handbook_entry: null,
+    rollout_summary: null,
+  }))
+  const result = await runCuratorUpdate({
+    globalStore: env.globalStore,
+    projectStore: env.projectStore,
+    llm,
+    provider: 'p',
+    model: 'm',
+    sessionId: 'session-reorder',
+    turn: 1,
+    digest: 'Routine turn that taught nothing new.',
+    maxSummaryChars: 8000,
+    signal: new AbortController().signal,
+  })
+
+  assert.equal(result.outcome, 'empty')
+  assert.equal(result.projectSummaryUpdated, undefined)
+  assert.equal((await env.projectStore.read('memory_summary.md')).content, before.content)
 })

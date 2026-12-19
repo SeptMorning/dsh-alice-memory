@@ -13,6 +13,7 @@ window.__ModuleLoader__.load({
       title: 'Alice Memory',
       subtitle: 'Editable local memory for DeepSeek Harness',
       autoLabel: 'Auto update',
+      manualLabel: 'Manual tidy',
       autoOff: 'Off',
       autoWaiting: 'Waiting for the next completed turn',
       autoUpdated: 'Updated',
@@ -22,6 +23,12 @@ window.__ModuleLoader__.load({
       autoHint: 'After each completed turn Alice uses the current session model to curate memory; after a quiet period she consolidates it again.',
       autoCostHint: 'One extra model request per completed turn, plus idle consolidation; sends this turn’s messages, reply, tool-call summary, and local memory excerpts to the session provider.',
       autoOffHint: 'Auto update is off; no extra model requests are made.',
+      consolidate: 'Tidy now',
+      consolidating: 'Tidying…',
+      consolidated: 'Memory tidied',
+      consolidatedNoChange: 'Memory is already tidy; nothing changed',
+      consolidatedWarning: 'Memory tidied, but some changes were skipped after a conflict',
+      consolidateHint: 'Use the last session’s model to tidy this scope’s summary and handbook now. One extra request; no waiting for idle time.',
       restoreSummary: 'Restore previous summary',
       restored: 'Restored the previous summary',
       restoreHandbook: 'Restore previous handbook',
@@ -98,6 +105,11 @@ window.__ModuleLoader__.load({
       error_BAD_REQUEST: 'The request was not valid.',
       error_NO_BACKUP: 'No previous memory backup is available.',
       error_UNKNOWN_SCOPE: 'That memory scope is no longer known.',
+      error_NO_ROUTE: 'No model route is available yet. Complete a conversation turn first, then try again.',
+      error_CONSOLIDATION_IN_PROGRESS: 'This memory scope is already being tidied. Try again in a moment.',
+      error_CONSOLIDATION_FAILED: 'Memory could not be tidied. Try again later.',
+      error_CONSOLIDATION_UNAVAILABLE: 'Memory maintenance is unavailable right now. Try again.',
+      error_LLM_UNAVAILABLE: 'No model service is available, so memory cannot be tidied.',
       error_NETWORK: 'Could not reach the memory service. Check that DeepSeek Harness is still running.',
       error_GENERIC: 'Something went wrong.',
     }
@@ -108,6 +120,7 @@ window.__ModuleLoader__.load({
       title: '爱丽丝记忆',
       subtitle: '可编辑的本地分层记忆',
       autoLabel: '自动更新',
+      manualLabel: '立即整理',
       autoOff: '已关闭',
       autoWaiting: '等待下一次完成',
       autoUpdated: '已更新',
@@ -117,6 +130,12 @@ window.__ModuleLoader__.load({
       autoHint: '每个完成的开发回合后，Alice 会用当前会话模型提炼记忆；空闲一段时间后还会自动整理。',
       autoCostHint: '每回合额外调用当前模型一次，空闲时还会整理；发送本回合消息、回复、工具调用摘要和本地记忆片段给当前提供方。',
       autoOffHint: '自动更新已关闭，不会额外调用模型。',
+      consolidate: '立即整理',
+      consolidating: '正在整理…',
+      consolidated: '整理完成',
+      consolidatedNoChange: '记忆已经整洁，无需修改',
+      consolidatedWarning: '整理完成，但有部分更新因冲突被跳过',
+      consolidateHint: '用最近一次会话的模型立即整理当前作用域的摘要与手册；额外一次请求，不等待空闲或谷时。',
       restoreSummary: '恢复上次摘要',
       restored: '已恢复上次摘要',
       restoreHandbook: '恢复上次手册',
@@ -193,6 +212,11 @@ window.__ModuleLoader__.load({
       error_BAD_REQUEST: '请求无效。',
       error_NO_BACKUP: '没有可恢复的记忆备份。',
       error_UNKNOWN_SCOPE: '这个记忆作用域已不存在。',
+      error_NO_ROUTE: '还没有可用的模型路由。请先完成一个对话回合，再回来整理。',
+      error_CONSOLIDATION_IN_PROGRESS: '当前作用域正在整理，请稍后再试。',
+      error_CONSOLIDATION_FAILED: '整理没有完成，请稍后重试。',
+      error_CONSOLIDATION_UNAVAILABLE: '记忆维护暂时不可用，请再试一次。',
+      error_LLM_UNAVAILABLE: '当前没有可用的模型服务，无法整理记忆。',
       error_NETWORK: '无法连接记忆服务，请确认 DeepSeek Harness 仍在运行。',
       error_GENERIC: '操作没有完成。',
     }
@@ -235,6 +259,11 @@ window.__ModuleLoader__.load({
       BAD_REQUEST: 'error_BAD_REQUEST',
       NO_BACKUP: 'error_NO_BACKUP',
       UNKNOWN_SCOPE: 'error_UNKNOWN_SCOPE',
+      NO_ROUTE: 'error_NO_ROUTE',
+      CONSOLIDATION_IN_PROGRESS: 'error_CONSOLIDATION_IN_PROGRESS',
+      CONSOLIDATION_FAILED: 'error_CONSOLIDATION_FAILED',
+      CONSOLIDATION_UNAVAILABLE: 'error_CONSOLIDATION_UNAVAILABLE',
+      LLM_UNAVAILABLE: 'error_LLM_UNAVAILABLE',
       NETWORK: 'error_NETWORK',
     }
 
@@ -278,6 +307,8 @@ const STYLES = [
       '.dshmem-restores{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:-6px}',
       '.dshmem-restorebtn{padding:0;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font-size:11px;line-height:17px;text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
       '.dshmem-restorebtn:hover:not(:disabled){color:var(--dsw-alias-label-primary)}',
+      '.dshmem-consolidaterow{display:flex;align-items:center;gap:8px;min-width:0;margin-top:-6px}',
+      '.dshmem-consolidatehint{min-width:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:17px}',
       '.dshmem-rootpath{display:flex;flex-wrap:wrap;gap:2px 8px;padding-top:2px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;overflow-wrap:anywhere}',
       '.dshmem-rootpath-label{flex:none;font-weight:600}',
       '.dshmem-rootpath-value{min-width:0}',
@@ -309,7 +340,7 @@ const STYLES = [
       '.dshmem-confirm-title{margin:0 0 8px;font-size:15px;font-weight:600;line-height:22px}',
       '.dshmem-confirm-body{margin:0 0 16px;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}',
       '.dshmem-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}',
-      '@media (max-width:640px){.dshmem-toolbar{flex-wrap:wrap}.dshmem-picklabel{flex-basis:100%}.dshmem-fileselect{flex:1}.dshmem-actionbar{flex-wrap:wrap}.dshmem-status{flex-basis:100%}}',
+      '@media (max-width:640px){.dshmem-toolbar{flex-wrap:wrap}.dshmem-picklabel{flex-basis:100%}.dshmem-fileselect{flex:1}.dshmem-actionbar{flex-wrap:wrap}.dshmem-status{flex-basis:100%}.dshmem-consolidaterow{flex-wrap:wrap}}',
     ].join('\n')
 
     const MEMORY_GLYPH_PATHS = [
@@ -361,7 +392,10 @@ const STYLES = [
     function errorMessage(t, error) {
       const code = error !== null && typeof error === 'object' ? error.code : undefined
       const key = typeof code === 'string' ? ERROR_KEYS[code] : undefined
-      if (key !== undefined) return t(key)
+      if (key !== undefined) {
+        const detail = error instanceof Error ? error.message : ''
+        return code === 'CONSOLIDATION_FAILED' && detail !== '' ? `${t(key)} ${detail}` : t(key)
+      }
       const fallback = t('error_GENERIC')
       return error instanceof Error && error.message !== '' ? `${fallback} ${error.message}` : fallback
     }
@@ -436,6 +470,7 @@ const STYLES = [
       const [revision, setRevision] = React.useState('')
       const [fileMeta, setFileMeta] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
+      const [consolidating, setConsolidating] = React.useState(false)
       const [message, setMessage] = React.useState(null)
       const [confirm, setConfirm] = React.useState(null)
       const dialogRef = React.useRef(null)
@@ -632,6 +667,38 @@ const STYLES = [
         if (ok) setMessage({ tone: 'success', text: t('reloaded') })
       }
 
+      async function consolidateNow() {
+        if (busy) return
+        if (isDirty) {
+          const saved = await saveCurrent()
+          if (!saved) return
+        }
+        setBusy(true)
+        setConsolidating(true)
+        setMessage(null)
+        try {
+          const result = await requestMemory({ action: 'consolidate', scope: scopeId })
+          const data = await requestMemory({ action: 'list', scope: scopeId })
+          applyScopeData(scopeId, data)
+          const target = data.files.find(file => file.path === currentPath)
+          if (target === undefined) {
+            clearFile()
+          } else {
+            const file = await requestMemory({ action: 'read', scope: scopeId, path: target.path })
+            applyFile(file.file)
+          }
+          if (typeof result.warning === 'string' && result.warning !== '') setMessage({ tone: 'error', text: t('consolidatedWarning') })
+          else if (result.outcome === 'updated') setMessage({ tone: 'success', text: t('consolidated') })
+          else if (result.outcome === 'empty') setMessage({ tone: 'success', text: t('consolidatedNoChange') })
+          else setMessage({ tone: 'error', text: t('consolidatedWarning') })
+        } catch (error) {
+          setMessage({ tone: 'error', text: errorMessage(t, error) })
+        } finally {
+          setConsolidating(false)
+          setBusy(false)
+        }
+      }
+
       async function createNote() {
         setBusy(true)
         setMessage(null)
@@ -732,6 +799,11 @@ const STYLES = [
           return
         }
         void reloadFromDisk()
+      }
+
+      function requestConsolidate() {
+        if (busy) return
+        void consolidateNow()
       }
 
       function requestDelete() {
@@ -842,14 +914,16 @@ const STYLES = [
                   ? t('autoChecked')
                   : t('autoError')
         const autoTime = run !== null && run.at !== undefined ? formatShortTime(run.at) : ''
+        const isManualRun = run !== null && run.kind === 'manual'
         const autoClass = 'dshmem-autostatus'
-          + (automation.enabled ? '' : ' is-off')
+          + (automation.enabled || isManualRun ? '' : ' is-off')
           + (run !== null && run.outcome === 'error' ? ' is-error' : '')
           + (warning && run.outcome !== 'error' ? ' is-warn' : '')
-        const autoText = automation.enabled
-          ? `${t('autoLabel')} · ${autoOutcome}${autoTime === '' ? '' : ` · ${autoTime}`}`
+        const runLabel = isManualRun ? t('manualLabel') : t('autoLabel')
+        const autoText = automation.enabled || isManualRun
+          ? `${runLabel} · ${autoOutcome}${autoTime === '' ? '' : ` · ${autoTime}`}`
           : `${t('autoLabel')} · ${t('autoOff')}`
-        const autoTitle = !automation.enabled
+        const autoTitle = !automation.enabled && !isManualRun
           ? t('autoOffHint')
           : run !== null && typeof run.message === 'string'
             ? `${t('autoHint')} ${run.message}`
@@ -920,6 +994,15 @@ const STYLES = [
             h('span', { className: 'dshmem-autodot', 'aria-hidden': true }),
             h('span', { className: 'dshmem-autotext' }, autoText)),
           automation.enabled && h('div', { className: 'dshmem-autocost', title: t('autoCostHint') }, t('autoCostHint')),
+          h('div', { className: 'dshmem-consolidaterow' },
+            h('button', {
+              type: 'button',
+              className: 'dshmem-btn',
+              onClick: requestConsolidate,
+              disabled: busy,
+              title: t('consolidateHint'),
+            }, consolidating ? t('consolidating') : t('consolidate')),
+            h('span', { className: 'dshmem-consolidatehint' }, t('consolidateHint'))),
           (canRestoreSummary || canRestoreHandbook) && h('div', { className: 'dshmem-restores' },
             canRestoreSummary && h('button', {
               type: 'button',

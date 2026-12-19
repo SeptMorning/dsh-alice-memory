@@ -7,7 +7,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 - 全局记忆保存稳定的用户级偏好与跨项目知识，默认在 `$DSH_HOME/alice-memory-v2`。
 - 项目记忆保存工作区事实、决策、命令和证据，位于 `<项目根>/.deepseek-harness/alice-memory-v2`。
 - 两个作用域各自是普通 Markdown 目录，面板、助手工具和后台维护操作同一批文件，没有第二份隐藏数据库。
-- 回合结束后自动提炼，空闲时自动压缩整理；下一条模型步骤前等待尚未结束的自动队列。
+- 回合结束后自动提炼，空闲时自动压缩整理，设置页可以随时“立即整理”；下一条模型步骤前等待尚未结束的维护队列。
 
 ## 运行时组件
 
@@ -19,10 +19,10 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 2. 创建全局 store/state，并构造 vault。`lib/project-root.js` 的 `resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd；提示、工具和自动维护共用这一实现。项目 store 按需创建。
 3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数接收 `AssembleContext`，读取全局摘要和当前 `context.session.header.cwd` 对应的项目摘要，分别附在上下文中。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
-5. `autoUpdate` 开启时注入可选的 `llm` 服务并挂接自动维护；自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`。没有 LLM 服务时仍可手动编辑与读取。
+5. 注入可选的 `llm` 服务并挂接维护队列 `attachAutoMemory`，`enabled: autoUpdate` 只控制回合提炼与闲时整理等自动触发；设置页的立即整理始终可用。自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`（包括排队中或运行中的立即整理）。没有 LLM 服务时仍可手动编辑与读取，立即整理返回 `LLM_UNAVAILABLE`。
 6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`。没有 Web 载体时工具和提示仍工作。
 
-全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近回合的 provider/model，供闲时整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`handbookBackup`、`dirty`、`lastIdleAt`。
+全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近一次非子代理会话的 provider/model，从 `request/header` 事件更新，供闲时整理与立即整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`handbookBackup`、`dirty`、`lastIdleAt`。
 
 ### 存储层：`lib/memory-store.js`
 
@@ -41,7 +41,8 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 1. `buildTurnDigest` 读取 `source.kind === 'user'` 的用户消息、最后一条助手正文、最多四十条工具调用名称与截短参数，最多约 18000 字符。`agent-instructions` 注入不进入摘要。模型路由取该回合最后一个 `request/header` 的 provider/model，缺失时回退到 `session.requestHeader()`。
 2. `redactSecrets` 替换常见凭据形态，然后构造同时含全局摘要、全局手册尾部、项目摘要、项目手册尾部和回合摘要的维护提示；维护器只能返回五个字段：`global_summary`、`global_handbook_entry`、`project_summary`、`project_handbook_entry`、`rollout_summary`。
-3. 解析器验证字段类型和长度（摘要受 `maxSummaryChars` 限制）；所有输出字段再次脱敏。全局摘要和项目摘要分别以各自开始时的 revision 执行条件更新，并在成功替换前通过回调把旧内容和新 revision 写入该作用域的 `summaryBackup`。若期间被用户修改，只跳过对应摘要并记录警告。手册条目用串行 `append` 追加；会话记录用 `create` 写入项目作用域的 `rollout_summaries/`。
+   提示词要求先做严格的“是否值得记忆”判断：只有本回合新出现、持久、可复用且有直接依据的信息才写入；提问、抱怨、讨论中的设计选择、临时决定、转述事实以及 `AGENTS.md` 已有的规则都不算新记忆，拿不准就五个字段全为 `null`。`memory_summary.md` 是常驻概览，只有必须出现在每次提示里的新信息才允许替换摘要，不得为了复述本回合或改写已有内容而重写；细节写入手册，不在摘要里重复。
+3. 解析器验证字段类型和长度（摘要受 `maxSummaryChars` 限制）；所有输出字段再次脱敏。全局摘要和项目摘要分别以各自开始时的 revision 执行条件更新，并在成功替换前通过回调把旧内容和新 revision 写入该作用域的 `summaryBackup`。若期间被用户修改，只跳过对应摘要并记录警告。从内容行集合判断，只是重排已有行的摘要候选按无变化处理。手册条目用串行 `append` 追加；会话记录用 `create` 写入项目作用域的 `rollout_summaries/`，随后调用 `pruneRolloutSummaries` 按上限修剪。
 4. 任一作用域有更新时把该作用域的 `dirty` 置真。失败时回合摘要存入该会话的 `retryDigest`，下一次维护把旧文本截短后与当前回合合并重试。
 5. 任务在全局串行队列里执行，每个任务有 `AbortController`，卸载时中止。结果同时写到两个作用域的 `lastRun`，并把两个状态文件原子保存。
 
@@ -50,8 +51,14 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 - `session/event` 监听器记录 `activityVersion`、`lastActivityAt`，用 `turn/start`/`turn/end` 维护活动会话集合。启动时用 `sessions[*].updatedAt` 的最大值恢复 `lastActivityAt`，重载不会清零空闲等待。`setInterval` 每 60 秒检查一次；通过 `ctx.effect` 清理。
 - 只有 `autoUpdate` 开启、没有活动回合、距最近事件至少 `idleMinutes` 分钟（默认 60）时才尝试；默认 `idleOffPeakOnly: true`，还会等待“梁文谷”时段：北京时间工作日 09:00–12:00、14:00–18:00 为峰，其余时间和周末为谷。已到阈值但正处峰时只等待，不标记为已处理，进入谷时后的检查再触发。每个活动版本只处理一次。
 - 读取全局与所有已注册项目的状态，只对 `dirty === true` 的作用域发请求。每个作用域各一次独立的 `ctx.llm.stream`（`purpose: 'alice-memory-idle'`），使用 `lastRoute` 的 provider/model；输入只有该作用域的 `memory_summary.md` 和 `MEMORY.md`。
-- 模型只返回 `summary`、`handbook` 两个可选完整替换文本；无改进则为 `null`。提示要求合并重叠 Task Group、去重、压缩陈旧内容并保留仍有效的事实；不发明新内容，也不读新对话。
-- 应用前校验并脱敏；旧摘要和旧手册分别保存到 `summaryBackup`、`handbookBackup`；版本冲突时跳过对应写入。成功后清 `dirty` 并记录 `lastIdleAt`；失败记录错误并保留 `dirty`，但同一安静周期不重复调用，等下一次新活动后再参与整理。
+- 模型只返回 `summary`、`handbook` 两个可选完整替换文本；无改进则为 `null`。提示要求合并重叠 Task Group、去重、压缩陈旧内容并保留仍有效的事实；已整洁时保持 null，不得只为复述或轻度改写而重写；不发明新内容，也不读新对话。
+- 应用前校验并脱敏；旧摘要和旧手册分别保存到 `summaryBackup`、`handbookBackup`；版本冲突时跳过对应写入。整理不会清空 `rollout_summaries/`；整理后调用 `pruneRolloutSummaries` 只删除超过最近 1000 篇上限的最旧文件，删除数记入结果的 `rolloutSummariesPruned`。成功后清 `dirty` 并记录 `lastIdleAt`；失败记录错误并保留 `dirty`，但同一安静周期不重复调用，等下一次新活动后再参与整理。
+
+#### 立即整理
+
+- 设置页的“立即整理”按钮调用面板 API 的 `consolidate` 动作，只整理当前作用域。请求经 `attachAutoMemory` 返回的 `consolidate(scope)` 进入与自动维护相同的串行队列和 `AbortController` 集合，因此会排在正在执行的回合提炼或闲时整理之后，并阻塞下一模型步骤。
+- 不检查空闲时间、梁文谷时段或 `dirty`，`autoUpdate: false` 与 `idleMinutes: 0` 时也可用。使用 `lastRoute` 的 provider/model；没有路由时以 `NO_ROUTE` 拒绝并提示先完成一个对话回合。同一作用域已有一个立即整理在等待或运行时以 `CONSOLIDATION_IN_PROGRESS` 拒绝。
+- 与闲时整理共用 `runConsolidation`，只读取该作用域的 `memory_summary.md` 与 `MEMORY.md`，`purpose: 'alice-memory-manual'`（闲时为 `'alice-memory-idle'`）。rollout 数量上限的修剪与闲时整理相同，不会清空全部。成功后清 `dirty`，以 `kind: 'manual'` 写入 `lastRun` 并保存状态；模型或解析失败时保留 `dirty`，把 `kind: 'manual'`、`outcome: 'error'` 和错误消息写入 `lastRun`，并把错误交回页面。摘要与手册的 `summaryBackup` / `handbookBackup` 与闲时整理相同。
 
 ### 浏览器：`client.js`
 
@@ -59,11 +66,12 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 - 页面安装在设置面板的 options 区，不再使用侧栏图标和全局遮罩。初始打开先 `catalog`，取得全局根目录与已注册项目（按最近使用排序），默认进入最近项目；没有项目时进入全局。
 - 顶部“全局/项目”页签；有多个项目时显示项目选择框。下面用分组的文件选择器加载摘要、手册、笔记、会话记录和技能。切换作用域与切换文件时，若存在未保存修改会先询问保存、放弃或取消。
-- 页面显示自动维护状态（等待、已更新、有警告、无新内容、失败、关闭）、额外模型请求说明，以及符合条件的“恢复上次摘要”“恢复上次手册”按钮。
+- 页面显示维护状态（等待、已更新、有警告、无新内容、失败、关闭；`lastRun.kind === 'manual'` 时标签用“立即整理”而不是“自动更新”）、额外模型请求说明，以及符合条件的“恢复上次摘要”“恢复上次手册”按钮。
+- “立即整理”按钮位于自动维护说明下方，点击后若编辑器有未保存修改会先保存；请求期间 `busy` 锁定编辑与切换，按钮显示“正在整理…”。完成后重新读取 `list` 与当前文件，并在编辑区底部显示整理结果或错误。
 - 编辑器有 `content`/`original`、版本号和未保存保护；保存/请求期间只读。停止输入约 1.2 秒后自动保存；保存失败会显示错误并等待手动重试。当前打开的文件没有未保存修改且 revision 变化时，轮询会重新读取；有未保存修改时不会覆盖。
 - 自动更新开启时每 3.5 秒轮询 `catalog` 与当前作用域的 `list`，刷新项目列表、文件、自动维护状态和备份状态。
 
-所有 API 是 `POST /dsh-alice-memory/api`。`catalog` 无 scope；其他操作必须带 `scope`：`"global"` 或 `globalScope.state.projects` 中已注册的项目绝对路径。`list` 返回 `automation: { enabled, lastRun, summaryBackup, handbookBackup }`。`restoreSummary` 和 `restoreHandbook` 要求 `expectedRevision` 等于备份记录的 `replacedRevision` 且仍是当前版本，成功恢复后清空对应备份并把作用域置为 `dirty`。新增、更新、删除和恢复都会标记 `dirty`。
+所有 API 是 `POST /dsh-alice-memory/api`。`catalog` 无 scope；其他操作必须带 `scope`：`"global"` 或 `globalScope.state.projects` 中已注册的项目绝对路径。`list` 返回 `automation: { enabled, lastRun, summaryBackup, handbookBackup }`。`restoreSummary` 和 `restoreHandbook` 要求 `expectedRevision` 等于备份记录的 `replacedRevision` 且仍是当前版本，成功恢复后清空对应备份并把作用域置为 `dirty`。新增、更新、删除和恢复都会标记 `dirty`。`consolidate` 立即整理该 scope，返回 `runConsolidation` 的 `outcome`（`updated` / `empty` / 有警告时的 `error`）及 `summaryUpdated`、`handbookUpdated`、`rolloutSummariesPruned`、`warning` 等字段；无模型服务时返回 `LLM_UNAVAILABLE`。
 
 ## 系统提示生命周期
 
@@ -81,6 +89,6 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它采用渐进�
 
 ## 验证边界
 
-- `test/auto-memory.test.js` 只覆盖自动维护里需要设计验证的部分：回合摘要、五字段 JSON 解析、双作用域写入、用户并发编辑保护、回合触发不重放、失败重试合并、凭据脱敏、闲时整理与备份回调。简单 CRUD 由存储层结构约束保证，不堆测试。
+- `test/auto-memory.test.js` 只覆盖自动维护里需要设计验证的部分：回合摘要、五字段 JSON 解析、双作用域写入、用户并发编辑保护、回合触发不重放、失败重试合并、凭据脱敏、闲时整理、立即整理（路由、去重、状态）、rollout 保留上限与备份回调。简单 CRUD 由存储层结构约束保证，不堆测试。
 - 面板和工具依赖真实 DSH Web 宿主才能验证：插件管理器安装、客户端槽位、主题、本地 API、工具声明和 GUI 交互。自动维护的最终效果依赖当前模型提供方。
 - 当前不包含用量排序、多代理整合流水线、外部记忆导入、向量索引、附件、文件重命名、加密、通用自动备份或跨设备同步。
