@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Alice Memory",
-    "description": "Local, layered memory for DeepSeek Harness. It curates after completed turns, consolidates while idle, and keeps global and project scopes separate. Review and edit it in Settings."
+    "description": "Make your Harness persistent. Persistent, layered memory for agents: session records roll into an archive; consolidation adds time-sliced handbook entries and a short summary; the agent reads them on demand via keyword search. Review and edit memory in Settings."
   }
 }

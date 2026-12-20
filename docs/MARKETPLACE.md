@@ -20,11 +20,13 @@ url: https://github.com/SeptMorning/dsh-alice-memory
 name: SeptMorning/dsh-alice-memory
 category: memory
 description:
-  en: Local layered memory for DeepSeek Harness with rolling session records, a time-sliced long-term handbook, a short summary, on-demand reading, and newest-first keyword search across global and project scopes.
-  zh: 为 DeepSeek Harness 提供本地分层记忆：会话记录滚动存档，整理时生成按时间分片的长期手册和简短摘要；支持全局与项目作用域，按需读取，关键词检索按时间从新到旧。
+  en: Persistent layered memory for agents — make your Harness persistent.
+  zh: 为 Agent 提供持久的分层记忆，让 Harness 成为有记忆的 Harness。
 ```
 
 文件名必须和 URL 推导出的 slug 一致。`icon`、`tarball` 可选：`icon` 必须是 GitHub 托管的 PNG/JPG/WebP 位图 URL；没有图标时市场回退到作者头像。不要在 YAML 里写注释，也不需要改生成的 README。向 awesome-dsh-plugin 提交 PR 后，CI 会校验格式、仓库年龄和 manifest；维护者阅读仓库后合并，dsh-market 随后自动刷新目录。
+
+`description` 只是一句话简介（市场和列表卡片用）；更完整的一段话介绍放在 [README](../README.md) 的开头，详情页读取的是 README。已安装插件卡片上的文字来自 `package.json` 的 `description`，也要同步维护。
 
 ## 当前状态
 
