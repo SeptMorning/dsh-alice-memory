@@ -1,6 +1,6 @@
 # Alice Memory
 
-**为 Agent 提供持久的分层记忆，让 Harness 成为有记忆的 Harness。 · `dsh-alice-memory`**
+**为 Agent 提供持久的分层记忆 · Make Harness Persistent Again · `dsh-alice-memory`**
 
 Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，整理后生成按时间分片的长期手册和简短摘要；记忆不会每轮灌入提示，Agent 需要时再按关键词检索、按时间从新到旧读取。它支持全局与项目作用域，所有记忆都是本地可读、可改的 Markdown 文件。
 
