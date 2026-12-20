@@ -133,7 +133,7 @@ Alice Memory 的渐进披露结构受到公开的 agent memory 实践启发，�
 
 ## 收录到 dsh-market
 
-dsh-market 的目录来自社区维护的 awesome-dsh-plugin 索引。上架要求包括公开的 GitHub 仓库、`dsh.bundle` manifest、`dsh-plugin` topic，以及一条合入 `awesome-dsh-plugin` 的目录记录。具体步骤与可直接使用的条目见[上架说明](docs/MARKETPLACE.md)。
+dsh-market 的目录来自社区维护的 awesome-dsh-plugin 索引。上架要求包括公开的 GitHub 仓库、`dsh.bundle` manifest、`dsh-plugin` topic，以及一条合入 `awesome-dsh-plugin` 的目录记录。Alice Memory 已于 2026-12-20 提交目录 PR：[awesome-dsh-plugin#24914](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24914)，等待维护者审核；具体步骤与条目见[上架说明](docs/MARKETPLACE.md)。
 
 ## 开发
 

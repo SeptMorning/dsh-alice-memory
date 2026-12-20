@@ -20,15 +20,15 @@ url: https://github.com/SeptMorning/dsh-alice-memory
 name: SeptMorning/dsh-alice-memory
 category: memory
 description:
-  en: Local, layered memory for DeepSeek Harness with global and project scopes, automatic turn curation, and idle consolidation.
-  zh: DeepSeek Harness 的本地分层记忆插件，支持全局与项目作用域、每回合自动提炼与闲时整理。
+  en: Local layered memory for DeepSeek Harness with rolling session records, a time-sliced long-term handbook, a short summary, on-demand reading, and newest-first keyword search across global and project scopes.
+  zh: 为 DeepSeek Harness 提供本地分层记忆：会话记录滚动存档，整理时生成按时间分片的长期手册和简短摘要；支持全局与项目作用域，按需读取，关键词检索按时间从新到旧。
 ```
 
 文件名必须和 URL 推导出的 slug 一致。`icon`、`tarball` 可选：`icon` 必须是 GitHub 托管的 PNG/JPG/WebP 位图 URL；没有图标时市场回退到作者头像。不要在 YAML 里写注释，也不需要改生成的 README。向 awesome-dsh-plugin 提交 PR 后，CI 会校验格式、仓库年龄和 manifest；维护者阅读仓库后合并，dsh-market 随后自动刷新目录。
 
 ## 当前状态
 
-- 本仓库的 `dsh.bundle` manifest、代码、命名与开源许可证已经满足格式要求；可用的目录条目就是上面这段 YAML。
-- 公开 GitHub 仓库已建立：[SeptMorning/dsh-alice-memory](https://github.com/SeptMorning/dsh-alice-memory)，并已添加 `dsh-plugin` topic。Gitee 镜像为 [poetcoder/dsh-alice-memory](https://gitee.com/poetcoder/dsh-alice-memory)。
-- 新仓库创建于 2026-12-19 00:09（北京时间）。贡献要求仓库至少创建满一天，因此最早到 **2026-12-20 00:09（北京时间）** 才能提交目录 PR。
-- 满一天后，把上面的条目文件提交到 awesome-dsh-plugin 的 `data/plugins/` 并发起 PR。目录合并后，dsh-market 里的搜索即可检索到它。
+- 本仓库的 `dsh.bundle` manifest、代码、命名与开源许可证符合格式要求；目录条目就是上面这段 YAML。
+- 公开 GitHub 仓库：[SeptMorning/dsh-alice-memory](https://github.com/SeptMorning/dsh-alice-memory)，已带 `dsh-plugin` topic。Gitee 镜像为 [poetcoder/dsh-alice-memory](https://gitee.com/poetcoder/dsh-alice-memory)。
+- 仓库创建于 2026-12-19 00:09（北京时间），已满足“创建满一天”的收录要求。
+- 2026-12-20 已向 awesome-dsh-plugin 提交 PR：[awesome-dsh-plugin#24914](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24914)，新增 `data/plugins/SeptMorning__dsh-alice-memory.yml`。目前等待维护者审核；合并后 dsh-market 会自动刷新目录。
