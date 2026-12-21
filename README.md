@@ -6,6 +6,27 @@ Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，
 
 记忆由你拥有：普通 Markdown 文件，可以阅读、编辑、回滚，也可以随时关闭自动维护。
 
+## 安装
+
+插件通过 DeepSeek Harness 内置的插件页安装，不需要命令行。
+
+1. 打开 DeepSeek Harness 左侧的「插件」，点右上角「添加插件」，选择「安装第三方插件」。
+
+   ![插件页：添加插件 → 安装第三方插件](docs/images/install-step-1.png)
+
+2. 在「添加插件」的输入框里粘贴下面的仓库地址，按需选择「安装源」，然后点「安装」。
+
+   ![添加插件：粘贴仓库地址](docs/images/install-step-2.png)
+
+- Gitee（国内访问更稳）：`https://gitee.com/poetcoder/dsh-alice-memory.git`
+- GitHub：`https://github.com/SeptMorning/dsh-alice-memory.git`
+
+如果 GitHub 访问慢，可以在「安装源」里选择「中国大陆镜像源」。装好后启用插件，再到 **设置 → 爱丽丝记忆** 打开记忆设置页。插件不设置 DSH 版本门槛。
+
+仓库与插件 id 仍为 `dsh-alice-memory`；npm 包名是 `dsh-alice-memories`，避免与已有的 npm 包 `dsh-alice-memory` 冲突。浏览器端 `__ModuleLoader__.load` 的模块 id 跟随 npm 包名使用 `dsh-alice-memories`；插件 id、locale 命名空间与 API 路由仍为 `dsh-alice-memory`。
+
+记忆保存在数据目录，不在插件安装目录；卸载或重装插件不会删除已有记忆（见[卸载与重装](#卸载与重装)）。
+
 ## 名字
 
 在密码学与分布式系统中，Alice 与 Bob 是协议双方约定俗成的名字。1978 年 Rivest、Shamir 与 Adleman 的 RSA 论文用 [Alice 和 Bob](https://en.wikipedia.org/wiki/Alice_and_Bob) 来讲解公钥密码体制，此后这对名字成为技术文献中表示通信双方的惯例。Alice Memory 借用这个意象：Alice 是可信赖的对话参与方，负责把相关上下文带回来；记忆本身仍由用户拥有，不替代当前事实或指令。
@@ -17,20 +38,6 @@ Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，
 - **三层结构**：回合记录写入 `rollout_summaries/`；整理时把新记录整理成一个长期手册时间片（`handbook/`）；`memory_summary.md` 是简短的当前概览。
 - **增量与时间优先**：每次整理只处理 `lastConsolidatedAt` 之后的新会话记录，并新增一个时间片，不重写旧片。关键词检索由主机完成，按时间从新到旧返回前 N 条；全局与项目可混排。
 - **用户主权**：记忆是本地可编辑文件；版本号防止并发覆盖，自动替换保留备份，用户规则文件 `AGENTS.md` 永远不属于记忆。
-
-## 安装
-
-插件不设置 DSH 版本门槛。
-
-```powershell
-git clone https://github.com/SeptMorning/dsh-alice-memory.git
-```
-
-在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，在 **Settings → Alice Memory** 打开记忆设置页。
-
-仓库与插件 id 仍为 `dsh-alice-memory`；npm 包名改为 `dsh-alice-memories`，避免与已有的 npm 包 `dsh-alice-memory` 冲突。浏览器端 `__ModuleLoader__.load` 的模块 id 也跟随 npm 包名使用 `dsh-alice-memories`；插件 id、locale 命名空间与 API 路由仍为 `dsh-alice-memory`。
-
-仓库：[GitHub](https://github.com/SeptMorning/dsh-alice-memory) · [Gitee 镜像](https://gitee.com/poetcoder/dsh-alice-memory)
 
 ## 存储结构
 
