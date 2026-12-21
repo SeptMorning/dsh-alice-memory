@@ -28,6 +28,8 @@ git clone https://github.com/SeptMorning/dsh-alice-memory.git
 
 在 DeepSeek Harness 的插件页面添加本地插件目录，选择该仓库即可。启用后，在 **Settings → Alice Memory** 打开记忆设置页。
 
+仓库与插件 id 仍为 `dsh-alice-memory`；npm 包名改为 `dsh-alice-memories`，避免与已有的 npm 包 `dsh-alice-memory` 冲突。
+
 仓库：[GitHub](https://github.com/SeptMorning/dsh-alice-memory) · [Gitee 镜像](https://gitee.com/poetcoder/dsh-alice-memory)
 
 ## 存储结构
