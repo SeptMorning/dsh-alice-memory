@@ -64,7 +64,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它是三层结�
 
 ### 浏览器：`client.js`
 
-模块加载器的工厂取得 `react`；`apply(ctx)` 注册中英文文案，向 `settings.section` 注册 id 为 `alice-memory` 的设置页，并以相同 id 向 `settings.section.icon` 注册设置导航图标。不再占用 `sidebar.footer.action`。
+模块加载器的工厂取得 `react`，工厂自注册的模块 id 与 npm 包名一致，为 `dsh-alice-memories`；`apply(ctx)` 注册中英文文案，向 `settings.section` 注册 id 为 `alice-memory` 的设置页，并以相同 id 向 `settings.section.icon` 注册设置导航图标。不再占用 `sidebar.footer.action`。
 
 - 页面安装在设置面板的 options 区，不再使用侧栏图标和全局遮罩。初始打开先 `catalog`，取得全局根目录与已注册项目（按最近使用排序），默认进入最近项目；没有项目时进入全局。
 - 顶部“全局/项目”页签；有多个项目时显示项目选择框。下面用分组的文件选择器加载摘要、手册、笔记、会话记录和技能。切换作用域与切换文件时，若存在未保存修改会先询问保存、放弃或取消。

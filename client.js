@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-alice-memory',
+  id: 'dsh-alice-memories',
   factory(require) {
     const React = require('react')
     const h = React.createElement
