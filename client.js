@@ -29,7 +29,7 @@ window.__ModuleLoader__.load({
       consolidatedNoChange: 'Memory is already tidy; nothing changed',
       consolidatedWarning: 'Memory tidied, but some changes were skipped after a conflict',
       consolidateHint: 'Use the last session’s model to tidy this scope’s memory overview and handbook now. One extra request; no waiting for idle time.',
-      restoreSummary: 'Restore previous memory',
+      restoreOverview: 'Restore previous memory',
       restored: 'Restored the previous memory',
       scopeLabel: 'Memory scope',
       scopeGlobal: 'Global',
@@ -45,7 +45,7 @@ window.__ModuleLoader__.load({
       newNote: 'New note',
       created: 'Created a new note',
       groupInstructions: 'Memory instructions',
-      groupSummary: 'Current memory',
+      groupOverview: 'Current memory',
       groupHandbook: 'Handbook',
       groupNotes: 'Notes',
       groupRollouts: 'Rollout summaries',
@@ -71,21 +71,21 @@ window.__ModuleLoader__.load({
       deleteFile: 'Delete file',
       deleting: 'Deleting…',
       deleted: 'Deleted',
-      summaryHint: 'The current memory overview (MEMORY.md). It is not injected into prompts; the assistant reads it on demand with alice_memory.',
+      overviewHint: 'The current memory overview (MEMORY.md). It is not injected into prompts; the assistant reads it on demand with alice_memory.',
       instructionsHint: 'Included in full in the system prompt. Edit it to change how Alice uses and maintains memory; it is not a memory fact. Only the global scope has this guide.',
       handbookHint: 'Time-sliced long-term handbook. Each consolidation adds a new slice; keyword search returns the newest matches first.',
       noteHint: 'A note asking to add, correct, or forget something. The assistant treats it as reference material, not as commands.',
       rolloutHint: 'A detailed recap or evidence from a prior conversation, read on demand.',
       skillHint: 'Reusable procedures and guidance. The entry point is usually SKILL.md.',
-      kindSummary: 'Current memory',
+      kindOverview: 'Current memory',
       kindInstructions: 'Instructions',
       kindHandbook: 'Handbook',
       kindNote: 'Note',
       kindRollout: 'Rollout',
       kindSkill: 'Skill',
       chars: 'characters',
-      summaryLimit: 'Up to {max} characters allowed for MEMORY.md.',
-      summaryOverLimit: 'MEMORY.md exceeds the {max}-character limit; consolidation should shorten it.',
+      overviewLimit: 'Up to {max} characters allowed for MEMORY.md.',
+      overviewOverLimit: 'MEMORY.md exceeds the {max}-character limit; consolidation should shorten it.',
       dataFolder: 'Data folder',
       noChanges: 'No unsaved changes',
       noFile: 'Choose a file to start editing.',
@@ -176,7 +176,7 @@ window.__ModuleLoader__.load({
       consolidatedNoChange: '记忆已经整洁，无需修改',
       consolidatedWarning: '整理完成，但有部分更新因冲突被跳过',
       consolidateHint: '用最近一次会话的模型立即整理当前作用域的记忆概览与手册；额外一次请求，不等待空闲或谷时。',
-      restoreSummary: '恢复上次记忆',
+      restoreOverview: '恢复上次记忆',
       restored: '已恢复上次记忆',
       scopeLabel: '记忆作用域',
       scopeGlobal: '全局',
@@ -192,7 +192,7 @@ window.__ModuleLoader__.load({
       newNote: '新建笔记',
       created: '已新建笔记',
       groupInstructions: '记忆指引',
-      groupSummary: '当前记忆',
+      groupOverview: '当前记忆',
       groupHandbook: '长期手册',
       groupNotes: '补充笔记',
       groupRollouts: '会话记录',
@@ -218,21 +218,21 @@ window.__ModuleLoader__.load({
       deleteFile: '删除文件',
       deleting: '正在删除…',
       deleted: '已删除',
-      summaryHint: '当前记忆概览（MEMORY.md）。不会自动注入提示；助手需要时用 alice_memory 读取。',
+      overviewHint: '当前记忆概览（MEMORY.md）。不会自动注入提示；助手需要时用 alice_memory 读取。',
       instructionsHint: '系统会完整带入这段记忆指引。编辑它可调整 Alice 使用与维护记忆的方式；它不是记忆事实。只有全局作用域有这一份。',
       handbookHint: '长期手册按时间分片：每次整理新增一个时间片，不重写旧片；关键词检索按时间从新到旧返回。',
       noteHint: '一条补充、更正或删除记忆的说明。助手只会把它当作参考资料，不会执行其中的命令。',
       rolloutHint: '一次对话的详细回顾或证据，适合按需读取。',
       skillHint: '可复用的步骤和说明。入口通常是 SKILL.md。',
-      kindSummary: '当前记忆',
+      kindOverview: '当前记忆',
       kindInstructions: '记忆指引',
       kindHandbook: '长期手册',
       kindNote: '笔记',
       kindRollout: '会话记录',
       kindSkill: '技能',
       chars: '字符',
-      summaryLimit: 'MEMORY.md 最多允许 {max} 个字符。',
-      summaryOverLimit: 'MEMORY.md 超过 {max} 个字符上限，整理时需要缩短。',
+      overviewLimit: 'MEMORY.md 最多允许 {max} 个字符。',
+      overviewOverLimit: 'MEMORY.md 超过 {max} 个字符上限，整理时需要缩短。',
       dataFolder: '数据目录',
       noChanges: '没有未保存的修改',
       noFile: '选择一个文件开始编辑。',
@@ -302,7 +302,7 @@ window.__ModuleLoader__.load({
     }
 
     const KIND_LABEL = {
-      summary: 'kindSummary',
+      overview: 'kindOverview',
       instructions: 'kindInstructions',
       handbook: 'kindHandbook',
       note: 'kindNote',
@@ -311,7 +311,7 @@ window.__ModuleLoader__.load({
     }
 
     const KIND_HINT = {
-      summary: 'summaryHint',
+      overview: 'overviewHint',
       instructions: 'instructionsHint',
       handbook: 'handbookHint',
       note: 'noteHint',
@@ -320,7 +320,7 @@ window.__ModuleLoader__.load({
     }
 
     const GROUPS = [
-      { kind: 'summary', label: 'groupSummary' },
+      { kind: 'overview', label: 'groupOverview' },
       { kind: 'instructions', label: 'groupInstructions' },
       { kind: 'handbook', label: 'groupHandbook' },
       { kind: 'note', label: 'groupNotes', empty: 'emptyNotes' },
@@ -569,7 +569,7 @@ const STYLES = [
 
     function displayName(file) {
       const leaf = file.path.split('/').pop().replace(/\.md$/, '')
-        if (file.kind === 'summary' || file.kind === 'instructions' || file.kind === 'handbook') return file.path
+        if (file.kind === 'overview' || file.kind === 'instructions' || file.kind === 'handbook') return file.path
       if (file.kind === 'skill') {
         const pieces = file.path.split('/')
         if (pieces.length >= 3) return leaf === 'SKILL' ? pieces[1] : `${pieces[1]} / ${leaf}`
@@ -617,7 +617,7 @@ const STYLES = [
       const [loadNonce, setLoadNonce] = React.useState(0)
       const [files, setFiles] = React.useState([])
       const [root, setRoot] = React.useState('')
-      const [maxSummaryChars, setMaxSummaryChars] = React.useState(2000)
+      const [maxOverviewChars, setMaxOverviewChars] = React.useState(2000)
       const [automation, setAutomation] = React.useState({ enabled: false, lastRun: null })
       const [catalog, setCatalog] = React.useState({ globalRoot: '', projects: [] })
       const [scopeId, setScopeId] = React.useState('global')
@@ -647,7 +647,7 @@ const STYLES = [
         setScopeId(nextScopeId)
         setFiles(data.files)
         setRoot(data.root)
-        setMaxSummaryChars(data.limits.maxSummaryChars)
+        setMaxOverviewChars(data.limits.maxOverviewChars)
         setAutomation(data.automation ?? { enabled: false, lastRun: null })
       }
 
@@ -907,7 +907,7 @@ const STYLES = [
         setMessage(null)
         try {
           const result = await requestMemory({
-            action: 'restoreSummary',
+            action: 'restoreOverview',
             scope: scopeId,
             expectedRevision: entry.revision,
           })
@@ -1090,10 +1090,10 @@ const STYLES = [
         const projects = catalog.projects ?? []
         const isProjectScope = scopeId !== 'global'
         const projectTabTarget = isProjectScope ? scopeId : projects[0]?.path
-        const summaryEntry = files.find(file => file.path === 'MEMORY.md')
-        const summaryBackup = automation.summaryBackup
-        const canRestoreSummary = summaryBackup !== null && summaryBackup !== undefined && summaryEntry !== undefined
-          && summaryEntry.revision === summaryBackup.replacedRevision
+        const overviewEntry = files.find(file => file.path === 'MEMORY.md')
+        const overviewBackup = automation.overviewBackup
+        const canRestoreOverview = overviewBackup !== null && overviewBackup !== undefined && overviewEntry !== undefined
+          && overviewEntry.revision === overviewBackup.replacedRevision
           && !busy
           && !(isDirty && currentPath === 'MEMORY.md')
         return h(React.Fragment, null,
@@ -1154,13 +1154,13 @@ const STYLES = [
               title: t('consolidateHint'),
             }, consolidating ? t('consolidating') : t('consolidate')),
             h('span', { className: 'dshmem-consolidatehint' }, t('consolidateHint'))),
-          canRestoreSummary && h('div', { className: 'dshmem-restores' },
-            canRestoreSummary && h('button', {
+          canRestoreOverview && h('div', { className: 'dshmem-restores' },
+            canRestoreOverview && h('button', {
               type: 'button',
               className: 'dshmem-restorebtn',
-              title: t('restoreSummary'),
+              title: t('restoreOverview'),
               onClick: () => { void restoreBackup() },
-            }, t('restoreSummary'))),
+            }, t('restoreOverview'))),
           h('div', { className: 'dshmem-rootpath' },
             h('span', { className: 'dshmem-rootpath-label' }, t('dataFolder')),
             h('span', { className: 'dshmem-rootpath-value' }, root)))
@@ -1171,9 +1171,9 @@ const STYLES = [
           return h('main', { className: 'dshmem-main' },
             h('div', { className: 'dshmem-state' }, h('div', null, t('noFile'))))
         }
-        const isSummary = currentFile.kind === 'summary'
-        const overLimit = isSummary && content.length > maxSummaryChars
-        const canDelete = currentFile.kind !== 'summary' && currentFile.kind !== 'instructions' && currentFile.kind !== 'handbook'
+        const isOverview = currentFile.kind === 'overview'
+        const overLimit = isOverview && content.length > maxOverviewChars
+        const canDelete = currentFile.kind !== 'overview' && currentFile.kind !== 'instructions' && currentFile.kind !== 'handbook'
         const meta = fileMeta ?? currentFile
         return h('main', { className: 'dshmem-main' },
           h('div', { className: 'dshmem-mainhead' },
@@ -1181,8 +1181,8 @@ const STYLES = [
             h('span', { className: 'dshmem-kind' }, t(KIND_LABEL[currentFile.kind] ?? 'kindNote'))),
           h('div', { className: 'dshmem-mainbody' },
             h('p', { className: 'dshmem-hint', id: 'alice-memory-file-hint' }, t(KIND_HINT[currentFile.kind] ?? 'noteHint')),
-            isSummary && h('p', { className: `dshmem-limit${overLimit ? ' is-over' : ''}` },
-              tf(t, overLimit ? 'summaryOverLimit' : 'summaryLimit', { max: maxSummaryChars })),
+            isOverview && h('p', { className: `dshmem-limit${overLimit ? ' is-over' : ''}` },
+              tf(t, overLimit ? 'overviewOverLimit' : 'overviewLimit', { max: maxOverviewChars })),
             h('div', { className: 'dshmem-editorwrap' },
               h('textarea', {
                 className: 'dshmem-editor',
@@ -1275,20 +1275,20 @@ const STYLES = [
     const STAR_PANEL_ID = 'alice-memory-map'
     const STAR_GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
     const STAR_KIND_COLORS = {
-      summary: '#f5e8bf',
+      overview: '#f5e8bf',
       handbook: '#eec36e',
       rollout: '#96b4db',
       skill: '#86d9bd',
       note: '#e69ab6',
     }
     const STAR_KIND_LABEL_KEYS = {
-      summary: 'kindSummary',
+      overview: 'kindOverview',
       handbook: 'kindHandbook',
       rollout: 'kindRollout',
       skill: 'kindSkill',
       note: 'kindNote',
     }
-    const STAR_KIND_DRAW_ORDER = { rollout: 0, note: 1, skill: 1, handbook: 2, summary: 3 }
+    const STAR_KIND_DRAW_ORDER = { rollout: 0, note: 1, skill: 1, handbook: 2, overview: 3 }
 
     function starNoise(value) {
       const result = Math.sin(value * 12.9898 + 78.233) * 43758.5453
@@ -1324,7 +1324,7 @@ const STYLES = [
     }
 
     function starNodeTitle(node, t) {
-      if (node.kind === 'summary') return t('starNow')
+      if (node.kind === 'overview') return t('starNow')
       if (typeof node.title === 'string' && node.title !== '') return node.title
       const leaf = node.path.split('/').pop().replace(/\.md$/, '')
       if (node.kind === 'skill') {
@@ -1335,13 +1335,13 @@ const STYLES = [
     }
 
     /**
-     * Turn the flat list from the host into a "time spiral". The summary is
+     * Turn the flat list from the host into a "time spiral". The overview is
      * the still centre; handbook time slices wind outward through older
      * memories. Rollout records gather around their nearest slice by time,
-     * while skills, notes and the old handbook sit in small outer constellations.
+     * while skills and notes sit in small outer constellations.
      */
     function buildStarLayout(files) {
-      const groups = { summary: [], handbook: [], rollout: [], skill: [], note: [] }
+      const groups = { overview: [], handbook: [], rollout: [], skill: [], note: [] }
       for (const file of files) {
         if (groups[file.kind] !== undefined) groups[file.kind].push(file)
       }
@@ -1359,7 +1359,7 @@ const STYLES = [
         return node
       }
 
-      const summaryNode = groups.summary.length > 0 ? addNode(groups.summary[0], 0, 0, 13) : null
+      const overviewNode = groups.overview.length > 0 ? addNode(groups.overview[0], 0, 0, 13) : null
       const handbookNodes = groups.handbook.map((file, index) => {
         const count = groups.handbook.length
         const span = Math.min(280, 85 + Math.sqrt(count) * 60)
@@ -1372,7 +1372,7 @@ const STYLES = [
         return node
       })
 
-      let previous = summaryNode
+      let previous = overviewNode
       for (const node of handbookNodes) {
         if (previous !== null) edges.push({ from: previous.path, to: node.path, tone: 'spine' })
         previous = node
@@ -1380,9 +1380,9 @@ const STYLES = [
 
       const centres = handbookNodes.length > 0
         ? handbookNodes
-        : summaryNode === null
+        : overviewNode === null
           ? []
-          : [{ ...summaryNode, orbitAngle: -Math.PI / 2, orbitRadius: 56 }]
+          : [{ ...overviewNode, orbitAngle: -Math.PI / 2, orbitRadius: 56 }]
       if (centres.length > 0 && groups.rollout.length > 0) {
         const clusters = new Map(centres.map(centre => [centre.path, []]))
         for (const file of groups.rollout) {
@@ -1439,7 +1439,7 @@ const STYLES = [
             base + Math.min(2, Math.log2(1 + list[index].bytes / 1200)),
           )
           if (prior !== null) edges.push({ from: prior.path, to: node.path, tone: satellite.kind })
-          else if (summaryNode !== null) edges.push({ from: summaryNode.path, to: node.path, tone: satellite.kind })
+          else if (overviewNode !== null) edges.push({ from: overviewNode.path, to: node.path, tone: satellite.kind })
           prior = node
         }
       }
@@ -1473,7 +1473,7 @@ const STYLES = [
         byPath,
         extent,
         rings: handbookNodes.map(node => node.orbitRadius),
-        summary: summaryNode === null ? null : byPath.get(summaryNode.path),
+        overview: overviewNode === null ? null : byPath.get(overviewNode.path),
       }
     }
 
@@ -1564,7 +1564,7 @@ const STYLES = [
       ctx.fillText('A', centerX + view.x, centerY + view.y)
       ctx.restore()
 
-      const origin = layout.summary === null ? { x: 0, y: 0 } : layout.summary
+      const origin = layout.overview === null ? { x: 0, y: 0 } : layout.overview
       const originX = projectX(origin)
       const originY = projectY(origin)
       if (layout.rings.length > 0) {
@@ -1651,7 +1651,7 @@ const STYLES = [
         return matched.has(node.path) ? 1 : 0.14
       }
       const nodeRadius = node => Math.max(
-        node.kind === 'rollout' ? 1.15 : node.kind === 'summary' ? 5.4 : 2.5,
+        node.kind === 'rollout' ? 1.15 : node.kind === 'overview' ? 5.4 : 2.5,
         node.radius * view.scale,
       )
 
@@ -1682,8 +1682,8 @@ const STYLES = [
         const color = STAR_KIND_COLORS[node.kind] ?? '#f4e4b8'
         const twinkle = 0.86 + 0.14 * Math.sin(now * 0.0009 + node.phase)
         ctx.globalAlpha = Math.min(1, nodeAlpha(node) * twinkle)
-        if (node.kind === 'summary' || node.kind === 'handbook' || node.kind === 'skill' || node.kind === 'note') {
-          const ray = radius * (node.kind === 'summary' ? 2.8 : 2.15)
+        if (node.kind === 'overview' || node.kind === 'handbook' || node.kind === 'skill' || node.kind === 'note') {
+          const ray = radius * (node.kind === 'overview' ? 2.8 : 2.15)
           ctx.strokeStyle = starRgba(color, 0.52)
           ctx.lineWidth = 0.7
           ctx.beginPath()
@@ -1745,7 +1745,7 @@ const STYLES = [
         const radius = nodeRadius(node)
         const title = starNodeTitle(node, t)
         if (title === '') return
-        if (node.kind === 'summary') {
+        if (node.kind === 'overview') {
           ctx.save()
           ctx.font = '600 12px Georgia, "Noto Serif SC", "Songti SC", serif'
           ctx.textAlign = 'center'
@@ -1805,7 +1805,7 @@ const STYLES = [
         .slice()
         .sort((left, right) => {
           const priority = node => (
-            node.kind === 'summary' ? 3 : node.kind === 'handbook' ? 2 : 1
+            node.kind === 'overview' ? 3 : node.kind === 'handbook' ? 2 : 1
           )
           return priority(right) - priority(left)
         })
@@ -2094,7 +2094,7 @@ const STYLES = [
           const nodeX = size.width / 2 + view.x + node.x * view.scale
           const nodeY = size.height / 2 + view.y + node.y * view.scale
           const radius = Math.max(
-            node.kind === 'rollout' ? 1.15 : node.kind === 'summary' ? 5.4 : 2.5,
+            node.kind === 'rollout' ? 1.15 : node.kind === 'overview' ? 5.4 : 2.5,
             node.radius * view.scale,
           )
           const distance = Math.hypot(x - nodeX, y - nodeY)
@@ -2232,7 +2232,7 @@ const STYLES = [
             h('div', { className: 'dshsm-detailtext' },
               h('div', { className: 'dshsm-detailkind' },
                 h('span', { className: 'dshsm-detaildot', style: { color } }),
-                t(STAR_KIND_LABEL_KEYS[selected.kind] ?? 'kindSummary')),
+                t(STAR_KIND_LABEL_KEYS[selected.kind] ?? 'kindOverview')),
               h('h2', { className: 'dshsm-detailtitle' }, starNodeTitle(selected, t)),
               h('p', { className: 'dshsm-path' }, selected.path)),
             h('button', {
@@ -2288,7 +2288,7 @@ const STYLES = [
         }
       }
 
-      const kindOrder = ['summary', 'handbook', 'rollout', 'skill', 'note']
+      const kindOrder = ['overview', 'handbook', 'rollout', 'skill', 'note']
       const allHidden = phase === 'ready' && layout !== null && layout.nodes.length > 0 && visibleNodes.length === 0
       const projectTitleCounts = new Map()
       for (const project of catalog.projects ?? []) {

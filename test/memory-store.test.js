@@ -12,11 +12,11 @@ test('a fresh scope uses MEMORY.md as the overview', async (t) => {
   const store = createMemoryStore({ root })
   await store.ensure()
 
-  assert.equal((await store.read('MEMORY.md')).kind, 'summary')
+  assert.equal((await store.read('MEMORY.md')).kind, 'overview')
   await assert.rejects(store.read('memory_summary.md'), /path must be/)
-  assert.deepEqual((await store.list()).map(file => file.kind), ['summary'])
+  assert.deepEqual((await store.list()).map(file => file.kind), ['overview'])
   await ensureMemoryInstructions(root)
-  assert.deepEqual((await store.list()).map(file => file.kind), ['summary', 'instructions'])
+  assert.deepEqual((await store.list()).map(file => file.kind), ['overview', 'instructions'])
 })
 
 test('the single shared MEMORY_INSTRUCT.md is created in the global memory root and never overwritten', async (t) => {

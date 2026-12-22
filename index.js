@@ -22,7 +22,7 @@ const DEFAULT_READ_LINES = 160
 const MAX_READ_LINES = 500
 const MAX_TOOL_READ_CHARS = 32000
 const SECTION_ORDER = 4500
-const DEFAULT_MAX_SUMMARY_CHARS = 2000
+const DEFAULT_MAX_OVERVIEW_CHARS = 2000
 const TOOL_NAME = 'alice_memory'
 const TOOL_ACTIONS = ['list', 'search', 'read', 'create', 'update', 'delete']
 
@@ -306,13 +306,13 @@ function createVault(globalScope) {
 }
 
 function automationView(autoUpdate, scope) {
-  const summary = scope.state.summaryBackup
+  const overview = scope.state.overviewBackup
   return {
     enabled: autoUpdate,
     lastRun: scope.state.lastRun ?? null,
-    summaryBackup: summary === undefined || summary === null
+    overviewBackup: overview === undefined || overview === null
       ? null
-      : { savedAt: summary.savedAt, replacedRevision: summary.replacedRevision },
+      : { savedAt: overview.savedAt, replacedRevision: overview.replacedRevision },
   }
 }
 
@@ -385,7 +385,7 @@ export async function buildMemoryAtlas(scope) {
   }
 }
 
-function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope, getConsolidation }) {
+function createMemoryApi({ vault, maxOverviewChars, autoUpdate, statePathByScope, getConsolidation }) {
   async function touch(scope) {
     scope.state.dirty = true
     await saveAutoState(statePathByScope(scope), scope.state)
@@ -403,7 +403,7 @@ function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope,
       return {
         root: store.root,
         files,
-        limits: { maxSummaryChars },
+        limits: { maxOverviewChars },
         automation: automationView(autoUpdate, scope),
       }
     }
@@ -433,9 +433,9 @@ function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope,
       await touch(scope)
       return result
     }
-    if (action === 'restoreSummary') {
+    if (action === 'restoreOverview') {
       const targetPath = MEMORY_FILE
-      const backup = scope.state.summaryBackup
+      const backup = scope.state.overviewBackup
       if (backup === undefined || backup === null) {
         throw new HttpError(409, 'NO_BACKUP', 'no previous backup is available')
       }
@@ -448,7 +448,7 @@ function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope,
         throw new MemoryStoreError('REVISION_CONFLICT', 'revision conflict: the file changed; reload before restoring')
       }
       await store.update(targetPath, backup.content, current.revision)
-      scope.state.summaryBackup = null
+      scope.state.overviewBackup = null
       await touch(scope)
       return { file: publicFile(await store.read(targetPath)) }
     }
@@ -605,12 +605,12 @@ function createMemoryTool({ resolveScope }) {
 
 export async function apply(ctx, config = {}) {
   const globalRoot = resolveGlobalMemoryDir(config.memoryDir)
-  const maxSummaryChars = config.maxSummaryChars ?? DEFAULT_MAX_SUMMARY_CHARS
+  const maxOverviewChars = config.maxOverviewChars ?? DEFAULT_MAX_OVERVIEW_CHARS
   const autoUpdate = config.autoUpdate ?? true
   const idleMinutes = config.idleMinutes ?? IDLE_MINUTES_DEFAULT
   const idleOffPeakOnly = config.idleOffPeakOnly ?? true
-  if (!Number.isSafeInteger(maxSummaryChars) || maxSummaryChars < 500 || maxSummaryChars > 50000) {
-    throw new TypeError('maxSummaryChars must be an integer between 500 and 50000')
+  if (!Number.isSafeInteger(maxOverviewChars) || maxOverviewChars < 500 || maxOverviewChars > 50000) {
+    throw new TypeError('maxOverviewChars must be an integer between 500 and 50000')
   }
   if (typeof autoUpdate !== 'boolean') throw new TypeError('autoUpdate must be a boolean')
   if (!Number.isSafeInteger(idleMinutes) || idleMinutes < 0 || idleMinutes > 1440) {
@@ -667,7 +667,7 @@ export async function apply(ctx, config = {}) {
       ctx: llmCtx,
       llm: llmCtx.llm,
       vault,
-      maxSummaryChars,
+      maxOverviewChars,
       idleMinutes,
       idleOffPeakOnly,
       enabled: autoUpdate,
@@ -686,7 +686,7 @@ export async function apply(ctx, config = {}) {
 
   const handle = createMemoryApi({
     vault,
-    maxSummaryChars,
+    maxOverviewChars,
     autoUpdate,
     statePathByScope,
     getConsolidation: () => requestConsolidation,

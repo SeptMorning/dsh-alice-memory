@@ -35,7 +35,7 @@ Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，
 
 - **此刻**是中心的 `MEMORY.md` 概览；金色的**长期手册**时间片沿螺旋向外展开，越远越早。
 - **会话记录**按时间聚在最近的手册旁边，成为很淡的星尘；**技能**和**便笺**在更外层的星座里。
-- 拖拽漫游、滚轮缩放，点一颗星看标题、摘要和全文。右上角搜索会在主机上的记忆正文里找关键词，命中的星星会亮起来。
+- 拖拽漫游、滚轮缩放，点一颗星看标题、摘录和全文。右上角搜索会在主机上的记忆正文里找关键词，命中的星星会亮起来。
 - 底部图例可以按类型显示或隐藏。星图只读，不改变任何记忆。
 - 星图右上角的「记忆设置」直接打开现有设置页的「爱丽丝记忆」分区；旧设置页和编辑数据完全不变。
 
@@ -106,10 +106,10 @@ alice-memory-v2/
 “梁文谷”对应 DeepSeek 谷价时段：按北京时间，工作日 09:00–12:00 与 14:00–18:00 为峰时，其余时间和周末为谷时。插件按固定北京时间窗口判断，不依赖其他插件。
 
 - 每个变化的作用域各调用一次模型，使用最近一次会话的 provider/model；
-- 输入是该作用域的 `MEMORY.md`、近期 `handbook/` 时间片摘要，以及 `lastConsolidatedAt` 之后的新增 `rollout_summaries/` 记录（没有新记录时直接返回，不调用模型）；
-- 返回 `summary`（完整替换，可空）与 `handbook`（一个**新的**手册时间片，可空）；`handbook` 写入 `handbook/<时间>-<id>.md`，旧时间片不重写；
-- `MEMORY.md` 保持简短，目标约 1200 字符，不超过 `maxSummaryChars`；只保留当前仍然有效的要点；
-- `MEMORY.md` 按 revision 条件更新，替换前保存 `summaryBackup`；手册时间片只用 `create` 新建，不覆盖旧片；
+- 输入是该作用域的 `MEMORY.md`、近期 `handbook/` 时间片摘录，以及 `lastConsolidatedAt` 之后的新增 `rollout_summaries/` 记录（没有新记录时直接返回，不调用模型）；
+- 返回 `overview`（完整替换，可空）与 `handbook`（一个**新的**手册时间片，可空）；`handbook` 写入 `handbook/<时间>-<id>.md`，旧时间片不重写；
+- `MEMORY.md` 保持简短，目标约 1200 字符，不超过 `maxOverviewChars`；只保留当前仍然有效的要点；
+- `MEMORY.md` 按 revision 条件更新，替换前保存 `overviewBackup`；手册时间片只用 `create` 新建，不覆盖旧片；
 - 成功后把 `lastConsolidatedAt` 推进到本次处理的最新记录时间，清除变化标记，等待下一段活动再次触发。
 
 `rollout_summaries/` 是持续保留的细节证据层，不会因为整理成功而被清空。每个作用域最多保留最近 1000 篇；写入新的会话记录或完成整理后，按修改时间删除超出上限的最旧文件，被删除的文件没有备份。
@@ -142,18 +142,18 @@ alice-memory-v2/
   name: dsh-alice-memory
   config:
     memoryDir: 'D:\Notes\alice-memory-v2'
-    maxSummaryChars: 2000
+    maxOverviewChars: 2000
     autoUpdate: true
     idleMinutes: 60
     idleOffPeakOnly: true
 ```
 
-`memoryDir` 只指定全局记忆目录；留空使用 `$DSH_HOME/alice-memory-v2`。项目记忆始终写到各项目的 `.deepseek-harness/alice-memory-v2`。`maxSummaryChars` 是每个作用域 `MEMORY.md` 的字符上限（500–50000，默认 2000；整理提示目标约为 1200），不决定提示注入长度；`autoUpdate` 默认开启，只控制回合提炼与闲时整理等自动触发；`idleMinutes` 取 0–1440，默认 60；`idleOffPeakOnly` 默认开启。
+`memoryDir` 只指定全局记忆目录；留空使用 `$DSH_HOME/alice-memory-v2`。项目记忆始终写到各项目的 `.deepseek-harness/alice-memory-v2`。`maxOverviewChars` 是每个作用域 `MEMORY.md` 的字符上限（500–50000，默认 2000；整理提示目标约为 1200），不决定提示注入长度；`autoUpdate` 默认开启，只控制回合提炼与闲时整理等自动触发；`idleMinutes` 取 0–1440，默认 60；`idleOffPeakOnly` 默认开启。
 
 ## 安全与边界
 
 - 记忆是本地明文 Markdown。`MEMORY.md`、工具读取内容和自动维护内容会发送给当前配置的模型提供方；不要写入密码或密钥。
-- 自动发送的回合摘要与模型输出会按常见格式脱敏，但格式匹配不能替代人工检查。
+- 自动发送的回合摘录与模型输出会按常见格式脱敏，但格式匹配不能替代人工检查。
 - 整理只保留最近一次 `MEMORY.md` 备份；长期手册时间片只增不改，`rollout_summaries/` 最多保留最近 1000 篇，超出上限后删除最旧的记录且没有备份。
 - 搜索按行、不区分大小写，每个关键词都须出现在同一行；结果按文件时间从新到旧排序，不使用向量索引，也不搜索 `MEMORY.md` 和 `MEMORY_INSTRUCT.md`。
 - 项目记忆是辅助回忆，不是当前事实或指令。必须始终遵守的规则属于 `AGENTS.md` 或其他用户所有的指令文件。

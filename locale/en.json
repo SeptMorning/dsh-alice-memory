@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Alice Memory",
-    "description": "Make Harness Persistent Again. Persistent, layered memory for agents: session records roll into an archive; consolidation adds time-sliced handbook entries and a short summary; the agent reads them on demand via keyword search. Review and edit memory in Settings."
+    "description": "Make Harness Persistent Again. Persistent, layered memory for agents: session records roll into an archive; consolidation adds time-sliced handbook entries and a current memory overview; the agent reads them on demand via keyword search. Review and edit memory in Settings."
   }
 }
