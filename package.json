@@ -1,6 +1,6 @@
 {
   "name": "dsh-alice-memories",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "为 Agent 提供持久的分层记忆，让 Harness 成为有记忆的 Harness。",
   "type": "module",

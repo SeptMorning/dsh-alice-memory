@@ -193,10 +193,8 @@ test('curator JSON accepts only the two scoped rollout records', () => {
 
 test('a curator pass writes global and project session records but leaves summary and handbook alone', async (t) => {
   const env = await makeScopes(t)
-  const globalSummaryBefore = await env.globalStore.read('memory_summary.md')
-  const projectSummaryBefore = await env.projectStore.read('memory_summary.md')
-  const globalHandbookBefore = await env.globalStore.read('MEMORY.md')
-  const projectHandbookBefore = await env.projectStore.read('MEMORY.md')
+  const globalSummaryBefore = await env.globalStore.read('MEMORY.md')
+  const projectSummaryBefore = await env.projectStore.read('MEMORY.md')
   let captured
   const llm = streamOf(options => {
     captured = options
@@ -228,10 +226,10 @@ test('a curator pass writes global and project session records but leaves summar
   assert.equal(result.globalSummaryUpdated, undefined)
   assert.equal(result.globalHandbookUpdated, undefined)
   assert.equal(result.projectHandbookUpdated, undefined)
-  assert.equal((await env.globalStore.read('memory_summary.md')).content, globalSummaryBefore.content)
-  assert.equal((await env.projectStore.read('memory_summary.md')).content, projectSummaryBefore.content)
-  assert.equal((await env.globalStore.read('MEMORY.md')).content, globalHandbookBefore.content)
-  assert.equal((await env.projectStore.read('MEMORY.md')).content, projectHandbookBefore.content)
+  assert.equal((await env.globalStore.read('MEMORY.md')).content, globalSummaryBefore.content)
+  assert.equal((await env.projectStore.read('MEMORY.md')).content, projectSummaryBefore.content)
+  assert.equal((await env.globalStore.list()).some(file => file.kind === 'handbook'), false)
+  assert.equal((await env.projectStore.list()).some(file => file.kind === 'handbook'), false)
   const globalRecord = await env.globalStore.read(result.globalRolloutPath)
   const projectRecord = await env.projectStore.read(result.projectRolloutPath)
   assert.match(globalRecord.content, /Keep reviews small/)
@@ -250,7 +248,7 @@ test('a curator pass writes global and project session records but leaves summar
 
 test('a no-op curator result leaves both stores untouched', async (t) => {
   const env = await makeScopes(t)
-  const beforeGlobal = await env.globalStore.read('memory_summary.md')
+  const beforeGlobal = await env.globalStore.read('MEMORY.md')
   const beforeProject = await env.projectStore.read('MEMORY.md')
   const result = await runCuratorUpdate({
     globalStore: env.globalStore,
@@ -264,7 +262,7 @@ test('a no-op curator result leaves both stores untouched', async (t) => {
     signal: new AbortController().signal,
   })
   assert.equal(result.outcome, 'empty')
-  assert.equal((await env.globalStore.read('memory_summary.md')).content, beforeGlobal.content)
+  assert.equal((await env.globalStore.read('MEMORY.md')).content, beforeGlobal.content)
   assert.equal((await env.projectStore.read('MEMORY.md')).content, beforeProject.content)
 })
 
@@ -435,8 +433,7 @@ test('common secrets are redacted before curation input and again before memory 
 
 test('consolidation turns new session records into a handbook time slice and a summary update', async (t) => {
   const env = await makeScopes(t)
-  const originalSummary = await env.projectStore.read('memory_summary.md')
-  const originalHandbook = await env.projectStore.read('MEMORY.md')
+  const originalSummary = await env.projectStore.read('MEMORY.md')
   const record = await env.projectStore.create('rollout_summaries/r1.md', '# Record one\n\nUser solved a cache issue.\n')
   let captured
   let summaryBackup
@@ -473,9 +470,8 @@ test('consolidation turns new session records into a handbook time slice and a s
   assert.match(captured.messages[0].content[0].text, /<new_session_records>/)
   assert.match(captured.messages[0].content[0].text, /Record one/)
   assert.equal(summaryBackup.content, originalSummary.content)
-  assert.equal((await env.projectStore.read('memory_summary.md')).content, 'v1\n## Project\nCompact overview.\n')
+  assert.equal((await env.projectStore.read('MEMORY.md')).content, 'v1\n## Project\nCompact overview.\n')
   assert.match(await readFile(join(env.projectRoot, ...result.handbookShardPath.split('/')), 'utf8'), /Cache fix/)
-  assert.equal((await env.projectStore.read('MEMORY.md')).content, originalHandbook.content)
   const listed = (await env.projectStore.list()).find(file => file.path === result.handbookShardPath)
   assert.equal(listed.kind, 'handbook')
   assert.ok((await env.projectStore.list()).some(file => file.path === 'rollout_summaries/r1.md'))
@@ -686,18 +682,24 @@ test('keyword search ranks handbook slices newest first and merges global with p
   assert.equal(merged.truncated, true)
 })
 
-test('the memory prompt is only a static guide and does not inject summary or handbook content', async (t) => {
+test('the memory prompt injects MEMORY_INSTRUCT.md but never injects memory facts', async (t) => {
   const env = await makeScopes(t)
-  const revision = (await env.projectStore.read('memory_summary.md')).revision
-  await env.projectStore.update('memory_summary.md', 'v1\n## Project\nUNIQUE-SUMMARY-SENTINEL\n', revision)
-  await env.projectStore.create('handbook/slice.md', '# UNIQUE-HANDBOOK-SENTINEL\n')
+  const workspace = join(env.root, 'workspace')
+  const scopedStore = createMemoryStore({ root: join(workspace, '.deepseek-harness', 'alice-memory-v2') })
+  await scopedStore.ensure()
+  const revision = (await scopedStore.read('MEMORY.md')).revision
+  await scopedStore.update('MEMORY.md', 'v1\n## Project\nUNIQUE-SUMMARY-SENTINEL\n', revision)
+  await scopedStore.create('handbook/slice.md', '# UNIQUE-HANDBOOK-SENTINEL\n')
+  const instructionFile = await scopedStore.read('MEMORY_INSTRUCT.md')
+  await scopedStore.update('MEMORY_INSTRUCT.md', `${instructionFile.content}\n\nPROJECT-INSTRUCTION-SENTINEL\n`, instructionFile.revision)
   const text = renderMemorySection(
-    { session: { header: { cwd: env.projectRoot } } },
+    { session: { header: { cwd: workspace } } },
     { globalRoot: env.globalRoot },
   )
-  assert.match(text, /NOT injected automatically/)
-  assert.match(text, /memory_summary\.md/)
-  assert.match(text, /scope "all"/)
+  assert.match(text, /MEMORY_INSTRUCT\.md/)
+  assert.match(text, /PROJECT-INSTRUCTION-SENTINEL/)
+  assert.match(text, /not injected automatically/i)
+  assert.match(text, /all \(search only\)/)
   assert.doesNotMatch(text, /UNIQUE-SUMMARY-SENTINEL/)
   assert.doesNotMatch(text, /UNIQUE-HANDBOOK-SENTINEL/)
 })

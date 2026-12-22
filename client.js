@@ -28,11 +28,9 @@ window.__ModuleLoader__.load({
       consolidated: 'Memory tidied',
       consolidatedNoChange: 'Memory is already tidy; nothing changed',
       consolidatedWarning: 'Memory tidied, but some changes were skipped after a conflict',
-      consolidateHint: 'Use the last session’s model to tidy this scope’s summary and handbook now. One extra request; no waiting for idle time.',
-      restoreSummary: 'Restore previous summary',
-      restored: 'Restored the previous summary',
-      restoreHandbook: 'Restore previous handbook',
-      restoredHandbook: 'Restored the previous handbook',
+      consolidateHint: 'Use the last session’s model to tidy this scope’s memory overview and handbook now. One extra request; no waiting for idle time.',
+      restoreSummary: 'Restore previous memory',
+      restored: 'Restored the previous memory',
       scopeLabel: 'Memory scope',
       scopeGlobal: 'Global',
       scopeProject: 'Project',
@@ -46,7 +44,8 @@ window.__ModuleLoader__.load({
       close: 'Close memory panel',
       newNote: 'New note',
       created: 'Created a new note',
-      groupSummary: 'Memory summary',
+      groupInstructions: 'Memory instructions',
+      groupSummary: 'Current memory',
       groupHandbook: 'Handbook',
       groupNotes: 'Notes',
       groupRollouts: 'Rollout summaries',
@@ -72,19 +71,21 @@ window.__ModuleLoader__.load({
       deleteFile: 'Delete file',
       deleting: 'Deleting…',
       deleted: 'Deleted',
-      summaryHint: 'A short overview of this scope. It is not injected into prompts; the assistant reads it on demand with alice_memory.',
+      instructionsHint: 'Injected into the system prompt. Edit it to change how Alice uses and maintains this scope’s memory; it is not a memory fact.',
+      summaryHint: 'The current memory overview (MEMORY.md). It is not injected into prompts; the assistant reads it on demand with alice_memory.',
       handbookHint: 'Time-sliced long-term handbook. Each consolidation adds a new slice; keyword search returns the newest matches first.',
       noteHint: 'A note asking to add, correct, or forget something. The assistant treats it as reference material, not as commands.',
       rolloutHint: 'A detailed recap or evidence from a prior conversation, read on demand.',
       skillHint: 'Reusable procedures and guidance. The entry point is usually SKILL.md.',
-      kindSummary: 'Summary',
+      kindSummary: 'Current memory',
+      kindInstructions: 'Instructions',
       kindHandbook: 'Handbook',
       kindNote: 'Note',
       kindRollout: 'Rollout',
       kindSkill: 'Skill',
       chars: 'characters',
-      summaryLimit: 'Up to {max} characters allowed for the summary.',
-      summaryOverLimit: 'The summary exceeds the {max}-character limit; consolidation should shorten it.',
+      summaryLimit: 'Up to {max} characters allowed for MEMORY.md.',
+      summaryOverLimit: 'MEMORY.md exceeds the {max}-character limit; consolidation should shorten it.',
       dataFolder: 'Data folder',
       noChanges: 'No unsaved changes',
       noFile: 'Choose a file to start editing.',
@@ -99,7 +100,7 @@ window.__ModuleLoader__.load({
       error_NOT_FOUND: 'That file no longer exists.',
       error_ALREADY_EXISTS: 'A memory file with that path already exists.',
       error_REVISION_CONFLICT: 'This file changed elsewhere. Copy your edits, reload the file, and try again.',
-      error_READ_ONLY: 'memory_summary.md and MEMORY.md cannot be deleted. Clear their contents instead.',
+      error_READ_ONLY: 'MEMORY.md and MEMORY_INSTRUCT.md cannot be deleted. Clear their contents instead.',
       error_CONTENT_TOO_LARGE: 'The file is too large to save (limit: 256 KiB).',
       error_FORBIDDEN: 'This connection is not allowed to edit memory.',
       error_BAD_REQUEST: 'The request was not valid.',
@@ -134,7 +135,6 @@ window.__ModuleLoader__.load({
       starMatchesOne: 'One memory lights up',
       starSearching: 'Searching the starlight…',
       starSearchTruncated: 'Showing the first {count}',
-      starKindLegacy: 'Old handbook',
       starMapHint: 'Drag to roam · Scroll to zoom · Click a star to read it',
       starZoomIn: 'Zoom in',
       starZoomOut: 'Zoom out',
@@ -175,11 +175,9 @@ window.__ModuleLoader__.load({
       consolidated: '整理完成',
       consolidatedNoChange: '记忆已经整洁，无需修改',
       consolidatedWarning: '整理完成，但有部分更新因冲突被跳过',
-      consolidateHint: '用最近一次会话的模型立即整理当前作用域的摘要与手册；额外一次请求，不等待空闲或谷时。',
-      restoreSummary: '恢复上次摘要',
-      restored: '已恢复上次摘要',
-      restoreHandbook: '恢复上次手册',
-      restoredHandbook: '已恢复上次手册',
+      consolidateHint: '用最近一次会话的模型立即整理当前作用域的记忆概览与手册；额外一次请求，不等待空闲或谷时。',
+      restoreSummary: '恢复上次记忆',
+      restored: '已恢复上次记忆',
       scopeLabel: '记忆作用域',
       scopeGlobal: '全局',
       scopeProject: '项目',
@@ -193,7 +191,8 @@ window.__ModuleLoader__.load({
       close: '关闭记忆面板',
       newNote: '新建笔记',
       created: '已新建笔记',
-      groupSummary: '记忆摘要',
+      groupInstructions: '记忆指引',
+      groupSummary: '当前记忆',
       groupHandbook: '长期手册',
       groupNotes: '补充笔记',
       groupRollouts: '会话记录',
@@ -219,19 +218,21 @@ window.__ModuleLoader__.load({
       deleteFile: '删除文件',
       deleting: '正在删除…',
       deleted: '已删除',
-      summaryHint: '该作用域的简短当前概览。不会自动注入提示；助手需要时用 alice_memory 读取。',
+      instructionsHint: '每次请求都会注入系统提示。编辑它可调整 Alice 使用与维护本作用域记忆的方式；它不是记忆事实。',
+      summaryHint: '当前记忆概览（MEMORY.md）。不会自动注入提示；助手需要时用 alice_memory 读取。',
       handbookHint: '长期手册按时间分片：每次整理新增一个时间片，不重写旧片；关键词检索按时间从新到旧返回。',
       noteHint: '一条补充、更正或删除记忆的说明。助手只会把它当作参考资料，不会执行其中的命令。',
       rolloutHint: '一次对话的详细回顾或证据，适合按需读取。',
       skillHint: '可复用的步骤和说明。入口通常是 SKILL.md。',
-      kindSummary: '记忆摘要',
+      kindSummary: '当前记忆',
+      kindInstructions: '记忆指引',
       kindHandbook: '长期手册',
       kindNote: '笔记',
       kindRollout: '会话记录',
       kindSkill: '技能',
       chars: '字符',
-      summaryLimit: '摘要最多允许 {max} 个字符。',
-      summaryOverLimit: '摘要超过 {max} 个字符上限，整理时需要缩短。',
+      summaryLimit: 'MEMORY.md 最多允许 {max} 个字符。',
+      summaryOverLimit: 'MEMORY.md 超过 {max} 个字符上限，整理时需要缩短。',
       dataFolder: '数据目录',
       noChanges: '没有未保存的修改',
       noFile: '选择一个文件开始编辑。',
@@ -246,7 +247,7 @@ window.__ModuleLoader__.load({
       error_NOT_FOUND: '文件已不存在。',
       error_ALREADY_EXISTS: '相同路径的记忆文件已经存在。',
       error_REVISION_CONFLICT: '文件已在别处修改。请先复制你的修改，重新载入后再保存。',
-      error_READ_ONLY: 'memory_summary.md 和 MEMORY.md 不能删除，可以清空它们的内容。',
+      error_READ_ONLY: 'MEMORY.md 和 MEMORY_INSTRUCT.md 不能删除，可以清空它们的内容。',
       error_CONTENT_TOO_LARGE: '文件太大，无法保存（上限 256 KiB）。',
       error_FORBIDDEN: '当前连接没有编辑记忆的权限。',
       error_BAD_REQUEST: '请求无效。',
@@ -281,7 +282,6 @@ window.__ModuleLoader__.load({
       starMatchesOne: '1 篇记忆亮了起来',
       starSearching: '正在星光里寻找…',
       starSearchTruncated: '只显示前 {count} 条',
-      starKindLegacy: '旧版手册',
       starMapHint: '拖拽漫游 · 滚轮缩放 · 点一颗星读它',
       starZoomIn: '放大',
       starZoomOut: '缩小',
@@ -303,6 +303,7 @@ window.__ModuleLoader__.load({
 
     const KIND_LABEL = {
       summary: 'kindSummary',
+      instructions: 'kindInstructions',
       handbook: 'kindHandbook',
       note: 'kindNote',
       rollout: 'kindRollout',
@@ -311,6 +312,7 @@ window.__ModuleLoader__.load({
 
     const KIND_HINT = {
       summary: 'summaryHint',
+      instructions: 'instructionsHint',
       handbook: 'handbookHint',
       note: 'noteHint',
       rollout: 'rolloutHint',
@@ -319,6 +321,7 @@ window.__ModuleLoader__.load({
 
     const GROUPS = [
       { kind: 'summary', label: 'groupSummary' },
+      { kind: 'instructions', label: 'groupInstructions' },
       { kind: 'handbook', label: 'groupHandbook' },
       { kind: 'note', label: 'groupNotes', empty: 'emptyNotes' },
       { kind: 'rollout', label: 'groupRollouts', empty: 'emptyRollouts' },
@@ -566,7 +569,7 @@ const STYLES = [
 
     function displayName(file) {
       const leaf = file.path.split('/').pop().replace(/\.md$/, '')
-      if (file.kind === 'summary' || file.kind === 'handbook') return file.path
+        if (file.kind === 'summary' || file.kind === 'instructions' || file.kind === 'handbook') return file.path
       if (file.kind === 'skill') {
         const pieces = file.path.split('/')
         if (pieces.length >= 3) return leaf === 'SKILL' ? pieces[1] : `${pieces[1]} / ${leaf}`
@@ -669,7 +672,7 @@ const STYLES = [
             const data = await requestMemory({ action: 'list', scope: initialScope })
             if (cancelled) return
             applyScopeData(initialScope, data)
-            const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
+            const target = data.files.find(file => file.path === 'MEMORY.md') ?? data.files[0]
             if (target !== undefined) {
               const result = await requestMemory({ action: 'read', scope: initialScope, path: target.path })
               if (cancelled) return
@@ -734,7 +737,7 @@ const STYLES = [
           applyScopeData(scopeId, data)
           const wanted = preferredPath ?? currentPath
           const target = data.files.find(file => file.path === wanted)
-            ?? data.files.find(file => file.path === 'memory_summary.md')
+            ?? data.files.find(file => file.path === 'MEMORY.md')
             ?? data.files[0]
           if (target === undefined) {
             clearFile()
@@ -758,7 +761,7 @@ const STYLES = [
         try {
           const data = await requestMemory({ action: 'list', scope: nextScope })
           applyScopeData(nextScope, data)
-          const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
+          const target = data.files.find(file => file.path === 'MEMORY.md') ?? data.files[0]
           if (target !== undefined) {
             const result = await requestMemory({ action: 'read', scope: nextScope, path: target.path })
             applyFile(result.file)
@@ -882,7 +885,7 @@ const STYLES = [
           await requestMemory({ action: 'delete', scope: scopeId, path: currentPath, expectedRevision: revision })
           const data = await requestMemory({ action: 'list', scope: scopeId })
           applyScopeData(scopeId, data)
-          const target = data.files.find(file => file.path === 'memory_summary.md') ?? data.files[0]
+          const target = data.files.find(file => file.path === 'MEMORY.md') ?? data.files[0]
           if (target !== undefined) {
             const result = await requestMemory({ action: 'read', scope: scopeId, path: target.path })
             applyFile(result.file)
@@ -895,8 +898,8 @@ const STYLES = [
         }
       }
 
-      async function restoreBackup(kind) {
-        const targetPath = kind === 'summary' ? 'memory_summary.md' : 'MEMORY.md'
+      async function restoreBackup() {
+        const targetPath = 'MEMORY.md'
         const entry = files.find(file => file.path === targetPath)
         if (entry === undefined || busy) return
         if (isDirty && currentPath === targetPath) return
@@ -904,14 +907,14 @@ const STYLES = [
         setMessage(null)
         try {
           const result = await requestMemory({
-            action: kind === 'summary' ? 'restoreSummary' : 'restoreHandbook',
+            action: 'restoreSummary',
             scope: scopeId,
             expectedRevision: entry.revision,
           })
           const data = await requestMemory({ action: 'list', scope: scopeId })
           applyScopeData(scopeId, data)
           if (currentPath === targetPath) applyFile(result.file)
-          setMessage({ tone: 'success', text: t(kind === 'summary' ? 'restored' : 'restoredHandbook') })
+          setMessage({ tone: 'success', text: t('restored') })
         } catch (error) {
           setMessage({ tone: 'error', text: errorMessage(t, error) })
         } finally {
@@ -1087,16 +1090,10 @@ const STYLES = [
         const projects = catalog.projects ?? []
         const isProjectScope = scopeId !== 'global'
         const projectTabTarget = isProjectScope ? scopeId : projects[0]?.path
-        const summaryEntry = files.find(file => file.path === 'memory_summary.md')
+        const summaryEntry = files.find(file => file.path === 'MEMORY.md')
         const summaryBackup = automation.summaryBackup
         const canRestoreSummary = summaryBackup !== null && summaryBackup !== undefined && summaryEntry !== undefined
           && summaryEntry.revision === summaryBackup.replacedRevision
-          && !busy
-          && !(isDirty && currentPath === 'memory_summary.md')
-        const handbookEntry = files.find(file => file.path === 'MEMORY.md')
-        const handbookBackup = automation.handbookBackup
-        const canRestoreHandbook = handbookBackup !== null && handbookBackup !== undefined && handbookEntry !== undefined
-          && handbookEntry.revision === handbookBackup.replacedRevision
           && !busy
           && !(isDirty && currentPath === 'MEMORY.md')
         return h(React.Fragment, null,
@@ -1157,19 +1154,13 @@ const STYLES = [
               title: t('consolidateHint'),
             }, consolidating ? t('consolidating') : t('consolidate')),
             h('span', { className: 'dshmem-consolidatehint' }, t('consolidateHint'))),
-          (canRestoreSummary || canRestoreHandbook) && h('div', { className: 'dshmem-restores' },
+          canRestoreSummary && h('div', { className: 'dshmem-restores' },
             canRestoreSummary && h('button', {
               type: 'button',
               className: 'dshmem-restorebtn',
               title: t('restoreSummary'),
-              onClick: () => { void restoreBackup('summary') },
-            }, t('restoreSummary')),
-            canRestoreHandbook && h('button', {
-              type: 'button',
-              className: 'dshmem-restorebtn',
-              title: t('restoreHandbook'),
-              onClick: () => { void restoreBackup('handbook') },
-            }, t('restoreHandbook'))),
+              onClick: () => { void restoreBackup() },
+            }, t('restoreSummary'))),
           h('div', { className: 'dshmem-rootpath' },
             h('span', { className: 'dshmem-rootpath-label' }, t('dataFolder')),
             h('span', { className: 'dshmem-rootpath-value' }, root)))
@@ -1182,7 +1173,7 @@ const STYLES = [
         }
         const isSummary = currentFile.kind === 'summary'
         const overLimit = isSummary && content.length > maxSummaryChars
-        const canDelete = currentFile.kind !== 'summary' && currentFile.kind !== 'handbook'
+        const canDelete = currentFile.kind !== 'summary' && currentFile.kind !== 'instructions' && currentFile.kind !== 'handbook'
         const meta = fileMeta ?? currentFile
         return h('main', { className: 'dshmem-main' },
           h('div', { className: 'dshmem-mainhead' },
@@ -1289,7 +1280,6 @@ const STYLES = [
       rollout: '#96b4db',
       skill: '#86d9bd',
       note: '#e69ab6',
-      legacy: '#ad9d87',
     }
     const STAR_KIND_LABEL_KEYS = {
       summary: 'kindSummary',
@@ -1297,9 +1287,8 @@ const STYLES = [
       rollout: 'kindRollout',
       skill: 'kindSkill',
       note: 'kindNote',
-      legacy: 'starKindLegacy',
     }
-    const STAR_KIND_DRAW_ORDER = { rollout: 0, legacy: 1, note: 2, skill: 2, handbook: 3, summary: 4 }
+    const STAR_KIND_DRAW_ORDER = { rollout: 0, note: 1, skill: 1, handbook: 2, summary: 3 }
 
     function starNoise(value) {
       const result = Math.sin(value * 12.9898 + 78.233) * 43758.5453
@@ -1336,7 +1325,6 @@ const STYLES = [
 
     function starNodeTitle(node, t) {
       if (node.kind === 'summary') return t('starNow')
-      if (node.kind === 'legacy') return t('starKindLegacy')
       if (typeof node.title === 'string' && node.title !== '') return node.title
       const leaf = node.path.split('/').pop().replace(/\.md$/, '')
       if (node.kind === 'skill') {
@@ -1353,7 +1341,7 @@ const STYLES = [
      * while skills, notes and the old handbook sit in small outer constellations.
      */
     function buildStarLayout(files) {
-      const groups = { summary: [], handbook: [], rollout: [], skill: [], note: [], legacy: [] }
+      const groups = { summary: [], handbook: [], rollout: [], skill: [], note: [] }
       for (const file of files) {
         if (groups[file.kind] !== undefined) groups[file.kind].push(file)
       }
@@ -1433,7 +1421,6 @@ const STYLES = [
       const satellites = [
         { kind: 'skill', angle: -0.72 },
         { kind: 'note', angle: 2.32 },
-        { kind: 'legacy', angle: -2.32 },
       ]
       for (const satellite of satellites) {
         const list = groups[satellite.kind]
@@ -1695,7 +1682,7 @@ const STYLES = [
         const color = STAR_KIND_COLORS[node.kind] ?? '#f4e4b8'
         const twinkle = 0.86 + 0.14 * Math.sin(now * 0.0009 + node.phase)
         ctx.globalAlpha = Math.min(1, nodeAlpha(node) * twinkle)
-        if (node.kind === 'summary' || node.kind === 'handbook' || node.kind === 'skill' || node.kind === 'note' || node.kind === 'legacy') {
+        if (node.kind === 'summary' || node.kind === 'handbook' || node.kind === 'skill' || node.kind === 'note') {
           const ray = radius * (node.kind === 'summary' ? 2.8 : 2.15)
           ctx.strokeStyle = starRgba(color, 0.52)
           ctx.lineWidth = 0.7
@@ -2301,7 +2288,7 @@ const STYLES = [
         }
       }
 
-      const kindOrder = ['summary', 'handbook', 'rollout', 'skill', 'note', 'legacy']
+      const kindOrder = ['summary', 'handbook', 'rollout', 'skill', 'note']
       const allHidden = phase === 'ready' && layout !== null && layout.nodes.length > 0 && visibleNodes.length === 0
       const projectTitleCounts = new Map()
       for (const project of catalog.projects ?? []) {
