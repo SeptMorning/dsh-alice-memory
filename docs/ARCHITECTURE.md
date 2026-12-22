@@ -22,7 +22,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它是三层结�
 3. 注册 `dsh-alice-memory:instructions` 系统提示片段。文本函数只生成固定的访问指引（作用域、`alice_memory` 用法、记忆不是指令等），不读取摘要、手册或目录内容。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
 5. 注入可选的 `llm` 服务并挂接维护队列 `attachAutoMemory`，`enabled: autoUpdate` 只控制回合提炼与闲时整理等自动触发；设置页的立即整理始终可用。自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`（包括排队中或运行中的立即整理）。没有 LLM 服务时仍可手动编辑与读取，立即整理返回 `LLM_UNAVAILABLE`。
-6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`。没有 Web 载体时工具和提示仍工作。
+6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`（含供星图使用的只读 `atlas` 投影）。没有 Web 载体时工具和提示仍工作。
 
 全局状态额外有 `projects` 注册表（绝对路径 → 标题、最近使用时间）和 `lastRoute`（最近一次非子代理会话的 provider/model，从 `request/header` 事件更新，供闲时整理与立即整理复用）。每个作用域自己的状态文件包含：`sessions` 会话游标、`lastRun`、`summaryBackup`、`dirty`、`lastIdleAt`、`lastConsolidatedAt`（整理水位；`handbookBackup` 是旧版遗留字段）。
 
@@ -74,7 +74,15 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它是三层结�
 - 编辑器有 `content`/`original`、版本号和未保存保护；保存/请求期间只读。停止输入约 1.2 秒后自动保存；保存失败会显示错误并等待手动重试。当前打开的文件没有未保存修改且 revision 变化时，轮询会重新读取；有未保存修改时不会覆盖。
 - 自动更新开启时每 3.5 秒轮询 `catalog` 与当前作用域的 `list`，刷新项目列表、文件、自动维护状态和备份状态。
 
+星图是另一个 `main` 面板（key `alice-memory-map`），并在 `sidebar.panellist` 以同一 id、order 30 注册「爱丽丝的记忆星图」入口。它只读取 `atlas`、已有的 `search` 和 `read`，不写记忆。`atlas` 在 Host 读取文件并生成标题、短摘录、字节数和时间元数据，不把全文送到浏览器；`buildMemoryAtlas` 把 `MEMORY.md` 标成 `legacy`。
+
+画布布局是纯客户端展示：记忆摘要位于中心；长期手册按时间由新到旧沿金色螺旋向外，每条会话记录按**修改时间最近**归到某片手册周围成为星尘（连线只表示时间邻近，不表示引用来源）；技能、便笺和旧版手册组成外围小星座。画布支持拖拽、滚轮、按钮缩放、命中测试、选星后的只读详情卡和全文读取；搜索命中会点亮对应星星，图例可按类型隐藏。细节见 [README](../README.md#记忆星图)。
+
+星图上的「记忆设置」「在记忆设置中编辑」从 `ctx.slots.entriesOfSlot('sidebar.settings')` 取现有设置 shell 的 store，调用其 `openSection('alice-memory')`；不修改或复制旧设置页。星图入口被卸载时，如果它是当前主面板，则用 `layout.selectPanel(null)` 退出。
+
 所有 API 是 `POST /dsh-alice-memory/api`。`catalog` 无 scope；其他操作必须带 `scope`：`"global"` 或 `globalScope.state.projects` 中已注册的项目绝对路径。`list` 返回 `automation: { enabled, lastRun, summaryBackup, handbookBackup }`。`restoreSummary` 和 `restoreHandbook` 要求 `expectedRevision` 等于备份记录的 `replacedRevision` 且仍是当前版本，成功恢复后清空对应备份并把作用域置为 `dirty`。新增、更新、删除和恢复都会标记 `dirty`。`consolidate` 立即整理该 scope，返回 `runConsolidation` 的 `outcome`（`updated` / `empty` / 有警告时的 `error`）及 `summaryUpdated`、`handbookShardPath`、`consumedThrough`、`rolloutSummariesPruned`、`warning` 等字段；无模型服务时返回 `LLM_UNAVAILABLE`。
+
+`atlas` 只要求 `scope`，返回 `{ scope, scopeTitle, root, generatedAt, counts, files }`；每个 `file` 为 `{ path, kind, title, excerpt, updatedAt, bytes, lines }`，不包含 `content` 或 `revision`。星图的 `search` 命中可通过已有的 `read` 动作读取全文。
 
 ## 系统提示生命周期
 
@@ -93,5 +101,6 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。它是三层结�
 ## 验证边界
 
 - `test/auto-memory.test.js` 只覆盖自动维护里需要设计验证的部分：回合摘要、两字段 JSON 解析、双作用域会话记录写入、摘要/手册只由整理更新、增量水位、时间片新建、回合触发不重放、失败重试合并、凭据脱敏、闲时整理、立即整理（路由、去重、状态）、rollout 保留上限、关键词检索的时间排序与全局/项目混排、固定提示不含记忆内容。简单 CRUD 由存储层结构约束保证，不堆测试。
+- `test/star-map.test.js` 覆盖 `atlas` 投影：标题与摘要提取、`legacy` 归类、计数、正文不外发。
 - 面板和工具依赖真实 DSH Web 宿主才能验证：插件管理器安装、客户端槽位、主题、本地 API、工具声明和 GUI 交互。自动维护的最终效果依赖当前模型提供方。
 - 当前不包含用量排序、多代理整合流水线、外部记忆导入、向量索引、附件、文件重命名、加密、通用自动备份或跨设备同步。

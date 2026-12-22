@@ -112,6 +112,46 @@ window.__ModuleLoader__.load({
       error_LLM_UNAVAILABLE: 'No model service is available, so memory cannot be tidied.',
       error_NETWORK: 'Could not reach the memory service. Check that DeepSeek Harness is still running.',
       error_GENERIC: 'Something went wrong.',
+      starLabel: "Alice's memory star map",
+      starKicker: "ALICE'S WONDERLAND",
+      starTitle: "Alice's memory star map",
+      starSubtitle: 'Fall down the rabbit hole and follow the starlight Alice left behind.',
+      starScope: 'Memory scope',
+      starScopeGlobal: 'Global memory',
+      starScopeProject: 'Project',
+      starSearch: 'Find in memory…',
+      starSearchClear: 'Clear search',
+      starSettings: 'Memory settings',
+      starSettingsHint: 'Open Settings → Alice Memory',
+      starRefresh: 'Reload the star map',
+      starLoading: 'Opening the rabbit hole…',
+      starLoadFailed: 'The star map could not be opened.',
+      starRetry: 'Try again',
+      starEmptyTitle: 'This corner of Wonderland is still quiet.',
+      starEmptyBody: 'After a conversation, Alice will leave a few stars here.',
+      starNoMatches: 'No memory contains “{query}”.',
+      starMatches: '{count} memories light up',
+      starMatchesOne: 'One memory lights up',
+      starSearching: 'Searching the starlight…',
+      starSearchTruncated: 'Showing the first {count}',
+      starKindLegacy: 'Old handbook',
+      starMapHint: 'Drag to roam · Scroll to zoom · Click a star to read it',
+      starZoomIn: 'Zoom in',
+      starZoomOut: 'Zoom out',
+      starFit: 'Fit the constellation',
+      starClose: 'Close memory card',
+      starReadFull: 'Read the full memory',
+      starHideFull: 'Fold the memory',
+      starReading: 'Reading…',
+      starReadFailed: 'This memory could not be read.',
+      starEditInSettings: 'Edit in Memory settings',
+      starUpdated: 'Updated {time}',
+      starMatchLine: 'Match · line {line}',
+      starNow: 'This moment',
+      starDetailLabel: 'Memory card',
+      starNoText: 'This memory has no text to show.',
+      starAllHidden: 'Every star is hidden. Turn a legend back on.',
+      starFootnote: 'Every star is something she remembered for you.',
     }
 
     const ZH = {
@@ -219,6 +259,46 @@ window.__ModuleLoader__.load({
       error_LLM_UNAVAILABLE: '当前没有可用的模型服务，无法整理记忆。',
       error_NETWORK: '无法连接记忆服务，请确认 DeepSeek Harness 仍在运行。',
       error_GENERIC: '操作没有完成。',
+      starLabel: '爱丽丝的记忆星图',
+      starKicker: "ALICE'S WONDERLAND",
+      starTitle: '爱丽丝的记忆星图',
+      starSubtitle: '掉进兔子洞，沿着星光，看见 Alice 替你记住的每一件小事。',
+      starScope: '记忆范围',
+      starScopeGlobal: '全局记忆',
+      starScopeProject: '项目',
+      starSearch: '在记忆里找…',
+      starSearchClear: '清除搜索',
+      starSettings: '记忆设置',
+      starSettingsHint: '打开设置 → 爱丽丝记忆',
+      starRefresh: '重新加载星图',
+      starLoading: '正在打开兔子洞…',
+      starLoadFailed: '没能打开记忆星图。',
+      starRetry: '重试',
+      starEmptyTitle: '兔子洞里还很安静。',
+      starEmptyBody: '完成一次对话后，Alice 就会把记得的事留成星光。',
+      starNoMatches: '没有记忆包含“{query}”。',
+      starMatches: '{count} 篇记忆亮了起来',
+      starMatchesOne: '1 篇记忆亮了起来',
+      starSearching: '正在星光里寻找…',
+      starSearchTruncated: '只显示前 {count} 条',
+      starKindLegacy: '旧版手册',
+      starMapHint: '拖拽漫游 · 滚轮缩放 · 点一颗星读它',
+      starZoomIn: '放大',
+      starZoomOut: '缩小',
+      starFit: '回到全景',
+      starClose: '关闭记忆卡片',
+      starReadFull: '阅读全文',
+      starHideFull: '收起全文',
+      starReading: '正在读取…',
+      starReadFailed: '这篇记忆没能读出来。',
+      starEditInSettings: '在记忆设置中编辑',
+      starUpdated: '更新于 {time}',
+      starMatchLine: '命中 · 第 {line} 行',
+      starNow: '此刻',
+      starDetailLabel: '记忆卡片',
+      starNoText: '这段记忆没有可显示的文字。',
+      starAllHidden: '所有的星都被藏起来了，点图例让它们回来。',
+      starFootnote: '每一颗星，都是替你记住的一件小事。',
     }
 
     const KIND_LABEL = {
@@ -341,6 +421,80 @@ const STYLES = [
       '.dshmem-confirm-body{margin:0 0 16px;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px}',
       '.dshmem-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}',
       '@media (max-width:640px){.dshmem-toolbar{flex-wrap:wrap}.dshmem-picklabel{flex-basis:100%}.dshmem-fileselect{flex:1}.dshmem-actionbar{flex-wrap:wrap}.dshmem-status{flex-basis:100%}.dshmem-consolidaterow{flex-wrap:wrap}}',
+    ].join('\n')
+
+    const STARMAP_STYLES = [
+      '.dshsm-page{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;box-sizing:border-box;color:#e8e0cd;font-family:inherit;isolation:isolate;overflow:hidden;border-radius:18px;background:radial-gradient(1000px 720px at 42% -18%,#1b3150 0%,rgba(10,22,38,0) 60%),radial-gradient(700px 560px at 92% 108%,#2a1e3c 0%,rgba(10,22,38,0) 65%),linear-gradient(180deg,#08111f 0%,#050a13 100%);box-shadow:inset 0 0 0 1px rgba(239,219,164,.08)}',
+      '.dshsm-head{flex:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:24px 27px 17px}',
+      '.dshsm-intro{min-width:220px}',
+      '.dshsm-kicker{margin:0;color:#ceb177;font:600 10px/1.4 Georgia,"Times New Roman",serif;letter-spacing:.25em}',
+      '.dshsm-title{margin:5px 0 0;color:#f8f1df;font:500 clamp(26px,2.6vw,35px)/1.18 Georgia,"Noto Serif SC","Songti SC",serif;letter-spacing:.035em}',
+      '.dshsm-sub{margin:8px 0 0;color:#98a8c1;font-size:12px;line-height:1.7}',
+      '.dshsm-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px;min-width:0}',
+      '.dshsm-select{height:32px;max-width:190px;box-sizing:border-box;padding:0 12px;border:1px solid rgba(240,220,170,.16);border-radius:999px;background:rgba(8,17,30,.62);color:#e9e1cf;font:inherit;font-size:11.5px;outline:none}',
+      '.dshsm-select:focus-visible,.dshsm-toolbtn:focus-visible,.dshsm-iconbtn:focus-visible,.dshsm-clear:focus-visible,.dshsm-zoom:focus-visible,.dshsm-legenditem:focus-visible{outline:2px solid rgba(239,205,135,.7);outline-offset:2px}',
+      '.dshsm-select option{color:#172336;background:#f3efe4}',
+      '.dshsm-search{position:relative;display:flex;align-items:center}',
+      '.dshsm-searchicon{position:absolute;left:11px;display:grid;place-items:center;color:#8898b1;pointer-events:none}',
+      '.dshsm-input{width:198px;height:32px;box-sizing:border-box;padding:0 29px 0 31px;border:1px solid rgba(240,220,170,.16);border-radius:999px;background:rgba(8,17,30,.62);color:#eae2d2;font:inherit;font-size:12px;outline:none}',
+      '.dshsm-input::placeholder{color:#7f90a8}',
+      '.dshsm-input:focus{border-color:rgba(237,203,131,.55);box-shadow:0 0 0 2px rgba(237,203,131,.08)}',
+      '.dshsm-clear{position:absolute;right:6px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:#8b9ab3;cursor:pointer;font-size:16px;line-height:1}',
+      '.dshsm-clear:hover{color:#f2e5cb;background:rgba(255,255,255,.06)}',
+      '.dshsm-toolbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:1px solid rgba(240,220,170,.18);border-radius:999px;background:rgba(8,17,30,.56);color:#e7dcc6;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}',
+      '.dshsm-toolbtn:hover:not(:disabled),.dshsm-iconbtn:hover:not(:disabled){border-color:rgba(244,213,146,.5);background:rgba(243,213,147,.08);color:#f6e5ba}',
+      '.dshsm-toolbtn:disabled,.dshsm-iconbtn:disabled,.dshsm-zoom:disabled{opacity:.38;cursor:not-allowed}',
+      '.dshsm-iconbtn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid rgba(240,220,170,.16);border-radius:50%;background:rgba(8,17,30,.56);color:#bdc9db;cursor:pointer}',
+      '.dshsm-stage{display:flex;flex:1 1 auto;gap:12px;min-width:0;min-height:340px;padding:0 18px}',
+      '.dshsm-canvaswrap{position:relative;flex:1 1 auto;min-width:0;min-height:340px;border:1px solid rgba(239,220,177,.1);border-radius:16px;overflow:hidden;background:radial-gradient(640px 460px at 50% 45%,rgba(29,54,82,.44),rgba(4,9,16,0) 70%)}',
+      '.dshsm-canvaswrap::after{content:"";position:absolute;z-index:2;inset:0;border-radius:inherit;box-shadow:inset 0 0 78px rgba(1,5,11,.72);pointer-events:none}',
+      '.dshsm-canvas{position:relative;z-index:1;display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:none}',
+      '.dshsm-canvas.is-dragging{cursor:grabbing}',
+      '.dshsm-canvas.is-pointing{cursor:pointer}',
+      '.dshsm-canvas:focus-visible{box-shadow:inset 0 0 0 2px rgba(237,207,142,.6)}',
+      '.dshsm-state{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px;text-align:center;color:#aab8ce;background:radial-gradient(520px 360px at 50% 48%,rgba(16,36,58,.56),transparent 72%)}',
+      '.dshsm-state strong{color:#f3e9d2;font:500 19px/1.4 Georgia,"Noto Serif SC",serif}',
+      '.dshsm-state p{max-width:360px;margin:0;font-size:12px;line-height:1.8}',
+      '.dshsm-state .dshsm-toolbtn{margin-top:6px}',
+      '.dshsm-retry{height:30px;padding:0 14px;border:1px solid rgba(239,207,143,.38);border-radius:999px;background:rgba(239,207,143,.08);color:#f1dfb4;font:inherit;font-size:11.5px;cursor:pointer}',
+      '.dshsm-retry:hover{background:rgba(239,207,143,.16)}',
+      '.dshsm-spinner{width:18px;height:18px;border:1px solid rgba(222,202,156,.24);border-top-color:#e6c785;border-radius:50%;animation:dshsm-spin 1.2s linear infinite}',
+      '@keyframes dshsm-spin{to{transform:rotate(360deg)}}',
+      '.dshsm-zoomer{position:absolute;z-index:4;left:14px;bottom:14px;display:flex;align-items:center;gap:2px;padding:4px;border:1px solid rgba(238,218,172,.16);border-radius:999px;background:rgba(5,12,23,.72);backdrop-filter:blur(8px)}',
+      '.dshsm-zoom{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:#c2cee0;font:500 16px/1 Georgia,serif;cursor:pointer}',
+      '.dshsm-zoom:hover:not(:disabled){background:rgba(239,207,143,.12);color:#f3e1b6}',
+      '.dshsm-detail{display:flex;flex:0 0 314px;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;border:1px solid rgba(238,214,161,.17);border-radius:16px;background:linear-gradient(180deg,rgba(14,27,45,.93),rgba(7,14,25,.97));overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.24)}',
+      '.dshsm-detailhead{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px}',
+      '.dshsm-detailtext{flex:1;min-width:0}',
+      '.dshsm-detailkind{display:inline-flex;align-items:center;gap:6px;color:#d6b776;font-size:10px;letter-spacing:.13em;text-transform:uppercase}',
+      '.dshsm-detaildot{display:inline-block;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px currentColor}',
+      '.dshsm-detailtitle{margin:7px 0 0;color:#f7eedb;font:500 19px/1.35 Georgia,"Noto Serif SC","Songti SC",serif;overflow-wrap:anywhere}',
+      '.dshsm-path{margin:5px 0 0;color:#8191aa;font:10px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere}',
+      '.dshsm-detailclose{flex:none;display:grid;place-items:center;width:27px;height:27px;padding:0;border:1px solid rgba(231,214,179,.15);border-radius:50%;background:transparent;color:#a9b8cd;font-size:17px;line-height:1;cursor:pointer}',
+      '.dshsm-detailclose:hover{color:#f2e3c0;border-color:rgba(240,210,145,.44)}',
+      '.dshsm-detailbody{flex:1 1 auto;min-height:0;overflow:auto;padding:0 16px 17px}',
+      '.dshsm-excerpt{margin:11px 0 0;color:#d9e3f0;font-size:12.5px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dshsm-hit{margin:12px 0 0;padding:8px 10px;border-left:2px solid rgba(236,203,135,.55);background:rgba(232,202,138,.06);color:#d5c09c;font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dshsm-full{margin:12px 0 0;padding:11px 12px;border:1px solid rgba(113,142,180,.2);border-radius:9px;background:rgba(4,9,16,.64);color:#c5d2e3;font:11.5px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '.dshsm-detailnote{margin:11px 0 0;color:#aebbd0;font-size:11.5px;line-height:1.7}',
+      '.dshsm-detailactions{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:13px}',
+      '.dshsm-linkbtn{padding:2px 0;border:0;border-bottom:1px solid rgba(226,193,124,.34);background:transparent;color:#d9c08d;font:inherit;font-size:11.5px;cursor:pointer;text-align:left}',
+      '.dshsm-linkbtn:hover:not(:disabled){color:#fae6bd;border-color:rgba(250,230,189,.7)}',
+      '.dshsm-linkbtn:disabled{opacity:.45;cursor:default}',
+      '.dshsm-updated{margin:14px 0 0;color:#7889a2;font-size:10px;line-height:1.6}',
+      '.dshsm-legend{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:3px 14px;padding:12px 24px 17px}',
+      '.dshsm-legenditem{display:inline-flex;align-items:center;gap:6px;padding:3px 0;border:0;background:transparent;color:#aebbd0;font:inherit;font-size:11px;cursor:pointer}',
+      '.dshsm-legenditem.is-off{opacity:.33}',
+      '.dshsm-legenditem:hover{color:#f0e4c8}',
+      '.dshsm-legenddot{display:inline-block;width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}',
+      '.dshsm-searchnote{color:#c8b386;font-size:10.5px;line-height:1.6}',
+      '.dshsm-searchnote.is-error{color:#e7a5a5}',
+      '.dshsm-hint{margin-left:auto;color:#7989a2;font-size:10.5px;line-height:1.6;letter-spacing:.02em}',
+      '.dshsm-quote{margin-left:auto;color:#6f7e95;font:italic 10px/1.5 Georgia,"Times New Roman",serif;letter-spacing:.02em}',
+      '.dshsm-sronly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}',
+      '@media (max-width:900px){.dshsm-stage{flex-direction:column;min-height:0}.dshsm-canvaswrap{min-height:320px}.dshsm-detail{flex:0 0 auto;width:100%;max-height:42vh}.dshsm-hint,.dshsm-quote{display:none}}',
+      '@media (max-width:640px){.dshsm-head{gap:12px;padding:18px 16px 13px}.dshsm-tools{justify-content:flex-start}.dshsm-stage{padding:0 10px}.dshsm-legend{padding:10px 14px 14px}.dshsm-input{width:170px}.dshsm-select{max-width:160px}.dshsm-sub{font-size:11.5px}}',
+      '@media (prefers-reduced-motion:reduce){.dshsm-spinner{animation:none}}',
     ].join('\n')
 
     const MEMORY_GLYPH_PATHS = [
@@ -1127,6 +1281,1166 @@ const STYLES = [
       return h(MemoryGlyph, { size, active })
     }
 
+    const STAR_PANEL_ID = 'alice-memory-map'
+    const STAR_GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
+    const STAR_KIND_COLORS = {
+      summary: '#f5e8bf',
+      handbook: '#eec36e',
+      rollout: '#96b4db',
+      skill: '#86d9bd',
+      note: '#e69ab6',
+      legacy: '#ad9d87',
+    }
+    const STAR_KIND_LABEL_KEYS = {
+      summary: 'kindSummary',
+      handbook: 'kindHandbook',
+      rollout: 'kindRollout',
+      skill: 'kindSkill',
+      note: 'kindNote',
+      legacy: 'starKindLegacy',
+    }
+    const STAR_KIND_DRAW_ORDER = { rollout: 0, legacy: 1, note: 2, skill: 2, handbook: 3, summary: 4 }
+
+    function starNoise(value) {
+      const result = Math.sin(value * 12.9898 + 78.233) * 43758.5453
+      return result - Math.floor(result)
+    }
+
+    const STAR_DUST = Array.from({ length: 150 }, (_, index) => ({
+      x: starNoise(index * 3.1 + 1),
+      y: starNoise(index * 4.7 + 2),
+      size: 0.45 + starNoise(index * 5.3 + 3) * 1.05,
+      alpha: 0.12 + starNoise(index * 7.9 + 4) * 0.32,
+      phase: starNoise(index * 11.3 + 5) * 6.283,
+    }))
+
+    function starHash(text) {
+      let hash = 2166136261
+      for (let index = 0; index < text.length; index += 1) {
+        hash ^= text.charCodeAt(index)
+        hash = Math.imul(hash, 16777619)
+      }
+      return (hash >>> 0) / 4294967296
+    }
+
+    function starRgba(hex, alpha) {
+      const value = parseInt(hex.slice(1), 16)
+      return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha})`
+    }
+
+    function starDate(value) {
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return ''
+      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
+    }
+
+    function starNodeTitle(node, t) {
+      if (node.kind === 'summary') return t('starNow')
+      if (node.kind === 'legacy') return t('starKindLegacy')
+      if (typeof node.title === 'string' && node.title !== '') return node.title
+      const leaf = node.path.split('/').pop().replace(/\.md$/, '')
+      if (node.kind === 'skill') {
+        const pieces = node.path.split('/')
+        if (pieces.length >= 3) return pieces[1]
+      }
+      return leaf
+    }
+
+    /**
+     * Turn the flat list from the host into a "time spiral". The summary is
+     * the still centre; handbook time slices wind outward through older
+     * memories. Rollout records gather around their nearest slice by time,
+     * while skills, notes and the old handbook sit in small outer constellations.
+     */
+    function buildStarLayout(files) {
+      const groups = { summary: [], handbook: [], rollout: [], skill: [], note: [], legacy: [] }
+      for (const file of files) {
+        if (groups[file.kind] !== undefined) groups[file.kind].push(file)
+      }
+      for (const list of Object.values(groups)) {
+        list.sort((left, right) => String(right.updatedAt).localeCompare(String(left.updatedAt)))
+      }
+
+      const nodes = []
+      const edges = []
+      const byPath = new Map()
+      const addNode = (file, x, y, radius) => {
+        const node = { ...file, x, y, radius, phase: starHash(file.path) * 6.283 }
+        nodes.push(node)
+        byPath.set(file.path, node)
+        return node
+      }
+
+      const summaryNode = groups.summary.length > 0 ? addNode(groups.summary[0], 0, 0, 13) : null
+      const handbookNodes = groups.handbook.map((file, index) => {
+        const count = groups.handbook.length
+        const span = Math.min(280, 85 + Math.sqrt(count) * 60)
+        const radius = 82 + (count <= 1 ? 0 : span * index / (count - 1))
+        const angle = -Math.PI / 2 + index * STAR_GOLDEN_ANGLE
+        const size = 5 + Math.min(4.4, Math.log2(1 + file.bytes / 900))
+        const node = addNode(file, Math.cos(angle) * radius, Math.sin(angle) * radius, size)
+        node.orbitAngle = angle
+        node.orbitRadius = radius
+        return node
+      })
+
+      let previous = summaryNode
+      for (const node of handbookNodes) {
+        if (previous !== null) edges.push({ from: previous.path, to: node.path, tone: 'spine' })
+        previous = node
+      }
+
+      const centres = handbookNodes.length > 0
+        ? handbookNodes
+        : summaryNode === null
+          ? []
+          : [{ ...summaryNode, orbitAngle: -Math.PI / 2, orbitRadius: 56 }]
+      if (centres.length > 0 && groups.rollout.length > 0) {
+        const clusters = new Map(centres.map(centre => [centre.path, []]))
+        for (const file of groups.rollout) {
+          const stamp = Date.parse(file.updatedAt) || 0
+          let centre = centres[0]
+          let distance = Infinity
+          for (const candidate of centres) {
+            const delta = Math.abs((Date.parse(candidate.updatedAt) || 0) - stamp)
+            if (delta < distance) {
+              distance = delta
+              centre = candidate
+            }
+          }
+          clusters.get(centre.path).push(file)
+        }
+        for (const centre of centres) {
+          const cluster = clusters.get(centre.path)
+          cluster.sort((left, right) => String(left.updatedAt).localeCompare(String(right.updatedAt)))
+          for (let index = 0; index < cluster.length; index += 1) {
+            const file = cluster[index]
+            const radius = centre.orbitRadius + 22 + Math.sqrt(index + 1) * 10
+            const angle = centre.orbitAngle + 0.7 + index * STAR_GOLDEN_ANGLE
+            const node = addNode(
+              file,
+              Math.cos(angle) * radius,
+              Math.sin(angle) * radius,
+              1.6 + Math.min(1.5, Math.log2(1 + file.bytes / 900)),
+            )
+            edges.push({ from: centre.path, to: node.path, tone: 'rollout' })
+          }
+        }
+      }
+
+      const coreRadius = nodes.length === 0 ? 0 : Math.max(...nodes.map(node => Math.hypot(node.x, node.y)))
+      const outerRadius = Math.max(232, coreRadius + 70)
+      const satellites = [
+        { kind: 'skill', angle: -0.72 },
+        { kind: 'note', angle: 2.32 },
+        { kind: 'legacy', angle: -2.32 },
+      ]
+      for (const satellite of satellites) {
+        const list = groups[satellite.kind]
+        if (list.length === 0) continue
+        const span = Math.min(2, 0.2 * Math.max(0, list.length - 1))
+        let prior = null
+        for (let index = 0; index < list.length; index += 1) {
+          const angle = satellite.angle
+            + (list.length === 1 ? 0 : (index / (list.length - 1) - 0.5) * span)
+          const radius = outerRadius + (index % 2 === 0 ? 0 : 17)
+          const base = satellite.kind === 'skill' ? 4.1 : satellite.kind === 'note' ? 3.8 : 5.4
+          const node = addNode(
+            list[index],
+            Math.cos(angle) * radius,
+            Math.sin(angle) * radius,
+            base + Math.min(2, Math.log2(1 + list[index].bytes / 1200)),
+          )
+          if (prior !== null) edges.push({ from: prior.path, to: node.path, tone: satellite.kind })
+          else if (summaryNode !== null) edges.push({ from: summaryNode.path, to: node.path, tone: satellite.kind })
+          prior = node
+        }
+      }
+
+      if (nodes.length > 0) {
+        let minX = Infinity
+        let maxX = -Infinity
+        let minY = Infinity
+        let maxY = -Infinity
+        for (const node of nodes) {
+          minX = Math.min(minX, node.x)
+          maxX = Math.max(maxX, node.x)
+          minY = Math.min(minY, node.y)
+          maxY = Math.max(maxY, node.y)
+        }
+        const shiftX = (minX + maxX) / 2
+        const shiftY = (minY + maxY) / 2
+        for (const node of nodes) {
+          node.x -= shiftX
+          node.y -= shiftY
+        }
+      }
+
+      const extent = Math.max(
+        215,
+        ...nodes.map(node => Math.hypot(node.x, node.y) + node.radius + 16),
+      )
+      return {
+        nodes,
+        edges,
+        byPath,
+        extent,
+        rings: handbookNodes.map(node => node.orbitRadius),
+        summary: summaryNode === null ? null : byPath.get(summaryNode.path),
+      }
+    }
+
+    function starFitView(layout, width, height) {
+      const extent = Math.max(1, layout.extent)
+      const scale = Math.max(0.05, Math.min(1.15, Math.min((width - 28) / (extent * 2), (height - 28) / (extent * 2))))
+      return { scale, x: 0, y: 0 }
+    }
+
+    function starZoomedView(view, width, height, pointX, pointY, factor) {
+      const scale = Math.max(0.12, Math.min(4.2, view.scale * factor))
+      const worldX = (pointX - width / 2 - view.x) / view.scale
+      const worldY = (pointY - height / 2 - view.y) / view.scale
+      return {
+        scale,
+        x: pointX - width / 2 - worldX * scale,
+        y: pointY - height / 2 - worldY * scale,
+      }
+    }
+
+    const STAR_GLOW_CACHE = new Map()
+
+    function starGlowSprite(color) {
+      const cached = STAR_GLOW_CACHE.get(color)
+      if (cached !== undefined) return cached
+      const sprite = document.createElement('canvas')
+      sprite.width = 96
+      sprite.height = 96
+      const paint = sprite.getContext('2d')
+      const gradient = paint.createRadialGradient(48, 48, 0, 48, 48, 48)
+      gradient.addColorStop(0, starRgba(color, 0.8))
+      gradient.addColorStop(0.15, starRgba(color, 0.44))
+      gradient.addColorStop(0.38, starRgba(color, 0.13))
+      gradient.addColorStop(1, starRgba(color, 0))
+      paint.fillStyle = gradient
+      paint.fillRect(0, 0, 96, 96)
+      STAR_GLOW_CACHE.set(color, sprite)
+      return sprite
+    }
+
+    function fitCanvasText(ctx, text, maxWidth) {
+      if (ctx.measureText(text).width <= maxWidth) return text
+      let value = text
+      while (value.length > 1 && ctx.measureText(`${value}…`).width > maxWidth) value = value.slice(0, -1)
+      return `${value}…`
+    }
+
+    function paintStarMap(canvas, layout, view, options) {
+      const { t, width, height, now, hoverPath, selectedPath, hiddenKinds, searchActive, searchPaths } = options
+      if (width <= 0 || height <= 0) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const pixelWidth = Math.max(1, Math.round(width * dpr))
+      const pixelHeight = Math.max(1, Math.round(height * dpr))
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth
+        canvas.height = pixelHeight
+      }
+      const ctx = canvas.getContext('2d')
+      if (ctx === null) return
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, width, height)
+
+      const centerX = width / 2
+      const centerY = height / 2
+      const hidden = new Set(hiddenKinds)
+      const matched = searchActive ? new Set(searchPaths) : null
+      const focus = selectedPath !== '' ? selectedPath : hoverPath
+      const visibleNodes = layout.nodes.filter(node => !hidden.has(node.kind))
+      const projectX = node => centerX + view.x + node.x * view.scale
+      const projectY = node => centerY + view.y + node.y * view.scale
+
+      ctx.save()
+      ctx.fillStyle = '#dce8ff'
+      for (const dust of STAR_DUST) {
+        ctx.globalAlpha = dust.alpha * (0.76 + 0.24 * Math.sin(now * 0.0006 + dust.phase)) * (searchActive ? 0.68 : 1)
+        ctx.beginPath()
+        ctx.arc(dust.x * width, dust.y * height, dust.size, 0, 6.283)
+        ctx.fill()
+      }
+      ctx.restore()
+
+      ctx.save()
+      const letterSize = Math.round(Math.min(width, height) * 0.75)
+      ctx.font = `italic 600 ${letterSize}px Georgia, "Times New Roman", serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = 'rgba(241,224,177,.024)'
+      ctx.fillText('A', centerX + view.x, centerY + view.y)
+      ctx.restore()
+
+      const origin = layout.summary === null ? { x: 0, y: 0 } : layout.summary
+      const originX = projectX(origin)
+      const originY = projectY(origin)
+      if (layout.rings.length > 0) {
+        ctx.save()
+        ctx.translate(originX, originY)
+        ctx.lineWidth = 1
+        for (const radius of layout.rings) {
+          ctx.strokeStyle = 'rgba(239,216,157,.075)'
+          ctx.setLineDash([2, 8])
+          ctx.beginPath()
+          ctx.arc(0, 0, radius * view.scale, 0, 6.283)
+          ctx.stroke()
+        }
+        ctx.setLineDash([])
+        const outer = layout.extent * view.scale - 5
+        if (outer > 50) {
+          for (let index = 0; index < 72; index += 1) {
+            const angle = index * Math.PI / 36
+            const major = index % 6 === 0
+            const inner = outer - (major ? 7 : 3)
+            ctx.strokeStyle = major ? 'rgba(239,216,157,.16)' : 'rgba(239,216,157,.07)'
+            ctx.beginPath()
+            ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+            ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+            ctx.stroke()
+          }
+        }
+        ctx.restore()
+      }
+
+      for (const edge of layout.edges) {
+        const from = layout.byPath.get(edge.from)
+        const to = layout.byPath.get(edge.to)
+        if (from === undefined || to === undefined) continue
+        if (hidden.has(from.kind) || hidden.has(to.kind)) continue
+        const active = focus !== '' && (edge.from === focus || edge.to === focus)
+        let alpha = edge.tone === 'spine' ? 0.36 : edge.tone === 'rollout' ? 0.1 : 0.16
+        if (active) alpha = 0.82
+        if (matched !== null) {
+          const inLight = matched.has(edge.from) && matched.has(edge.to)
+          alpha *= inLight ? 1.35 : 0.14
+        }
+        ctx.strokeStyle = starRgba(
+          edge.tone === 'spine' ? '#f3d28c' : (STAR_KIND_COLORS[edge.tone] ?? '#eec36e'),
+          Math.min(1, alpha),
+        )
+        ctx.lineWidth = active ? 1.45 : edge.tone === 'spine' ? 1.05 : 0.7
+        ctx.beginPath()
+        ctx.moveTo(projectX(from), projectY(from))
+        ctx.lineTo(projectX(to), projectY(to))
+        ctx.stroke()
+      }
+
+      if (!searchActive) {
+        let index = 0
+        for (const edge of layout.edges) {
+          if (edge.tone !== 'spine') continue
+          const from = layout.byPath.get(edge.from)
+          const to = layout.byPath.get(edge.to)
+          if (from === undefined || to === undefined || hidden.has(from.kind) || hidden.has(to.kind)) continue
+          const progress = (now * 0.000045 + index * 0.23) % 1
+          const x = projectX(from) + (projectX(to) - projectX(from)) * progress
+          const y = projectY(from) + (projectY(to) - projectY(from)) * progress
+          ctx.save()
+          ctx.globalCompositeOperation = 'lighter'
+          ctx.globalAlpha = 0.78
+          ctx.drawImage(starGlowSprite('#f7dfa1'), x - 7, y - 7, 14, 14)
+          ctx.beginPath()
+          ctx.arc(x, y, 1.4, 0, 6.283)
+          ctx.fillStyle = '#fbe9b8'
+          ctx.fill()
+          ctx.restore()
+          index += 1
+        }
+      }
+
+      const sorted = visibleNodes.slice().sort((left, right) => (
+        (STAR_KIND_DRAW_ORDER[left.kind] ?? 0) - (STAR_KIND_DRAW_ORDER[right.kind] ?? 0)
+        || String(left.path).localeCompare(String(right.path))
+      ))
+
+      const nodeAlpha = node => {
+        if (matched === null) return node.kind === 'rollout' && node.path !== focus ? 0.82 : 1
+        return matched.has(node.path) ? 1 : 0.14
+      }
+      const nodeRadius = node => Math.max(
+        node.kind === 'rollout' ? 1.15 : node.kind === 'summary' ? 5.4 : 2.5,
+        node.radius * view.scale,
+      )
+
+      ctx.save()
+      ctx.globalCompositeOperation = 'lighter'
+      for (const node of sorted) {
+        const x = projectX(node)
+        const y = projectY(node)
+        const radius = nodeRadius(node)
+        const twinkle = 0.86 + 0.14 * Math.sin(now * 0.0009 + node.phase)
+        const glowRadius = Math.max(12, radius * 6.2)
+        ctx.globalAlpha = Math.min(1, nodeAlpha(node) * twinkle)
+        ctx.drawImage(
+          starGlowSprite(STAR_KIND_COLORS[node.kind] ?? '#f4e4b8'),
+          x - glowRadius,
+          y - glowRadius,
+          glowRadius * 2,
+          glowRadius * 2,
+        )
+      }
+      ctx.restore()
+
+      ctx.save()
+      for (const node of sorted) {
+        const x = projectX(node)
+        const y = projectY(node)
+        const radius = nodeRadius(node)
+        const color = STAR_KIND_COLORS[node.kind] ?? '#f4e4b8'
+        const twinkle = 0.86 + 0.14 * Math.sin(now * 0.0009 + node.phase)
+        ctx.globalAlpha = Math.min(1, nodeAlpha(node) * twinkle)
+        if (node.kind === 'summary' || node.kind === 'handbook' || node.kind === 'skill' || node.kind === 'note' || node.kind === 'legacy') {
+          const ray = radius * (node.kind === 'summary' ? 2.8 : 2.15)
+          ctx.strokeStyle = starRgba(color, 0.52)
+          ctx.lineWidth = 0.7
+          ctx.beginPath()
+          ctx.moveTo(x - ray, y)
+          ctx.lineTo(x + ray, y)
+          ctx.moveTo(x, y - ray)
+          ctx.lineTo(x, y + ray)
+          ctx.stroke()
+        }
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.arc(x, y, radius, 0, 6.283)
+        ctx.fill()
+        if (matched !== null && matched.has(node.path)) {
+          ctx.strokeStyle = 'rgba(249,235,198,.48)'
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.arc(x, y, radius + 5, 0, 6.283)
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+
+      for (const path of [hoverPath, selectedPath]) {
+        if (path === '') continue
+        const node = layout.byPath.get(path)
+        if (node === undefined || hidden.has(node.kind)) continue
+        const x = projectX(node)
+        const y = projectY(node)
+        const radius = nodeRadius(node)
+        ctx.save()
+        ctx.strokeStyle = starRgba(STAR_KIND_COLORS[node.kind] ?? '#f4e4b8', path === selectedPath ? 0.95 : 0.62)
+        ctx.lineWidth = path === selectedPath ? 1.35 : 1
+        ctx.beginPath()
+        ctx.arc(x, y, radius + (path === selectedPath ? 7 : 5), 0, 6.283)
+        ctx.stroke()
+        if (path === selectedPath) {
+          ctx.setLineDash([1, 4])
+          ctx.strokeStyle = 'rgba(249,233,197,.36)'
+          ctx.beginPath()
+          ctx.arc(x, y, radius + 11, 0, 6.283)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+
+      const labelBoxes = []
+      const drawnLabels = new Set()
+      const maxLabelWidth = Math.min(225, Math.max(92, width * 0.27))
+      const overlaps = (left, right) => left.x < right.x + right.w
+        && left.x + left.w > right.x
+        && left.y < right.y + right.h
+        && left.y + left.h > right.y
+      const addLabel = (node, force) => {
+        if (drawnLabels.has(node.path)) return
+        if (searchActive && matched !== null && !matched.has(node.path) && !force) return
+        const x = projectX(node)
+        const y = projectY(node)
+        const radius = nodeRadius(node)
+        const title = starNodeTitle(node, t)
+        if (title === '') return
+        if (node.kind === 'summary') {
+          ctx.save()
+          ctx.font = '600 12px Georgia, "Noto Serif SC", "Songti SC", serif'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.shadowColor = 'rgba(2,7,14,.95)'
+          ctx.shadowBlur = 5
+          ctx.fillStyle = 'rgba(249,237,208,.92)'
+          ctx.fillText(title, x, y + radius + 17)
+          ctx.restore()
+          drawnLabels.add(node.path)
+          return
+        }
+        const hasDate = node.kind === 'handbook'
+        ctx.font = node.kind === 'handbook'
+          ? '500 12px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif'
+          : '11px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif'
+        const label = fitCanvasText(ctx, title, maxLabelWidth)
+        const textWidth = ctx.measureText(label).width
+        const initialRight = node.x < 0
+        let side = initialRight ? 'right' : 'left'
+        let anchorX = x + (side === 'right' ? -(radius + 10) : radius + 10)
+        let boxX = side === 'right' ? anchorX - textWidth : anchorX
+        if (boxX < 8 || boxX + textWidth > width - 8) {
+          side = side === 'right' ? 'left' : 'right'
+          anchorX = x + (side === 'right' ? -(radius + 10) : radius + 10)
+          boxX = side === 'right' ? anchorX - textWidth : anchorX
+        }
+        const boxHeight = hasDate ? 28 : 16
+        const boxY = y - (hasDate ? 15 : 8)
+        const box = { x: boxX, y: boxY, w: textWidth, h: boxHeight }
+        if (!force && labelBoxes.some(existing => overlaps(existing, box))) return
+        labelBoxes.push(box)
+        drawnLabels.add(node.path)
+        ctx.save()
+        ctx.textAlign = side === 'right' ? 'right' : 'left'
+        ctx.textBaseline = 'middle'
+        ctx.shadowColor = 'rgba(2,7,14,.95)'
+        ctx.shadowBlur = 5
+        ctx.fillStyle = node.kind === 'handbook'
+          ? 'rgba(244,229,197,.92)'
+          : node.kind === 'skill'
+            ? 'rgba(200,236,223,.92)'
+            : node.kind === 'note'
+              ? 'rgba(239,197,213,.92)'
+              : 'rgba(211,222,238,.86)'
+        ctx.fillText(label, anchorX, y - (hasDate ? 6 : 0))
+        if (hasDate) {
+          ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+          ctx.fillStyle = 'rgba(209,179,121,.64)'
+          ctx.fillText(starDate(node.updatedAt), anchorX, y + 10)
+        }
+        ctx.restore()
+      }
+
+      const candidates = visibleNodes
+        .filter(node => node.kind !== 'rollout' || (matched !== null && matched.has(node.path)))
+        .slice()
+        .sort((left, right) => {
+          const priority = node => (
+            node.kind === 'summary' ? 3 : node.kind === 'handbook' ? 2 : 1
+          )
+          return priority(right) - priority(left)
+        })
+      for (const node of candidates) addLabel(node, false)
+      for (const path of [hoverPath, selectedPath]) {
+        if (path === '') continue
+        const node = layout.byPath.get(path)
+        if (node !== undefined && !hidden.has(node.kind)) addLabel(node, true)
+      }
+    }
+
+    function openMemorySettings(ctx) {
+      const entries = ctx.slots.entriesOfSlot('sidebar.settings')
+      for (const entry of entries) {
+        const store = entry.store
+        if (store === undefined || typeof store.create !== 'function') continue
+        const instance = store.create()
+        if (typeof instance?.actions?.openSection === 'function') {
+          instance.actions.openSection(SETTINGS_SECTION_ID)
+          return true
+        }
+      }
+      return false
+    }
+
+    function StarMapGlyph({ size = 18, active = false }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+      h('path', {
+        d: 'M12 2.8c.8 4.9 3.4 7.4 8.2 8.2-4.8.8-7.4 3.4-8.2 8.2-.8-4.8-3.4-7.4-8.2-8.2C8.6 10.2 11.2 7.7 12 2.8Z',
+        fill: active ? 'currentColor' : 'none',
+        stroke: 'currentColor',
+        strokeWidth: active ? 1.2 : 1.45,
+        strokeLinejoin: 'round',
+      }),
+      h('circle', { cx: 19.3, cy: 18.3, r: 1.3, fill: 'currentColor' }),
+      h('circle', { cx: 5.1, cy: 17.2, r: 0.85, fill: 'currentColor' }))
+    }
+
+    function SettingsGearGlyph({ size = 15 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+      h('circle', { cx: 12, cy: 12, r: 3.1, stroke: 'currentColor', strokeWidth: 1.5 }),
+      h('path', {
+        d: 'M12 2.7v2M12 19.3v2M2.7 12h2M19.3 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4',
+        stroke: 'currentColor',
+        strokeWidth: 1.5,
+        strokeLinecap: 'round',
+      }))
+    }
+
+    function SearchGlyph({ size = 15 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': true,
+        focusable: 'false',
+      },
+      h('circle', { cx: 10.7, cy: 10.7, r: 6.2, stroke: 'currentColor', strokeWidth: 1.6 }),
+      h('path', { d: 'm15.4 15.4 5 5', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }))
+    }
+
+    function StarMapPanel({ t, openSettings }) {
+      const [reloadToken, setReloadToken] = React.useState(0)
+      const [phase, setPhase] = React.useState('loading')
+      const [loadError, setLoadError] = React.useState('')
+      const [catalog, setCatalog] = React.useState({ projects: [], globalRoot: '' })
+      const [scope, setScope] = React.useState(null)
+      const [atlas, setAtlas] = React.useState(null)
+      const [query, setQuery] = React.useState('')
+      const [search, setSearch] = React.useState({
+        query: '', paths: [], hits: {}, truncated: false, loading: false, error: '',
+      })
+      const [hiddenKinds, setHiddenKinds] = React.useState([])
+      const [selectedPath, setSelectedPath] = React.useState('')
+      const [hoverPath, setHoverPath] = React.useState('')
+      const [view, setView] = React.useState({ scale: 1, x: 0, y: 0 })
+      const [size, setSize] = React.useState({ width: 0, height: 0 })
+      const [dragging, setDragging] = React.useState(false)
+      const [full, setFull] = React.useState({ path: '', phase: 'idle', content: '', error: '' })
+      const canvasRef = React.useRef(null)
+      const dragRef = React.useRef(null)
+      const searchSeq = React.useRef(0)
+
+      React.useEffect(() => {
+        let cancelled = false
+        setPhase('loading')
+        setLoadError('')
+        ;(async () => {
+          try {
+            const data = await requestMemory({ action: 'catalog' })
+            if (cancelled) return
+            setCatalog(data)
+            setScope(current => {
+              if (current === 'global') return current
+              if (current !== null && (data.projects ?? []).some(project => project.path === current)) return current
+              return data.projects?.[0]?.path ?? 'global'
+            })
+          } catch (error) {
+            if (cancelled) return
+            setLoadError(errorMessage(t, error))
+            setPhase('error')
+          }
+        })()
+        return () => { cancelled = true }
+      }, [reloadToken])
+
+      React.useEffect(() => {
+        if (scope === null) return
+        let cancelled = false
+        setPhase('loading')
+        setLoadError('')
+        setAtlas(null)
+        setSelectedPath('')
+        ;(async () => {
+          try {
+            const data = await requestMemory({ action: 'atlas', scope })
+            if (cancelled) return
+            setAtlas(data)
+            setPhase('ready')
+          } catch (error) {
+            if (cancelled) return
+            setLoadError(errorMessage(t, error))
+            setPhase('error')
+          }
+        })()
+        return () => { cancelled = true }
+      }, [scope, reloadToken])
+
+      React.useEffect(() => {
+        const canvas = canvasRef.current
+        if (canvas === null) return
+        const measure = () => {
+          setSize(previous => {
+            const width = canvas.clientWidth
+            const height = canvas.clientHeight
+            return previous.width === width && previous.height === height ? previous : { width, height }
+          })
+        }
+        measure()
+        const observer = new ResizeObserver(measure)
+        observer.observe(canvas)
+        return () => observer.disconnect()
+      }, [])
+
+      const layout = React.useMemo(
+        () => (atlas === null ? null : buildStarLayout(atlas.files ?? [])),
+        [atlas],
+      )
+      const hiddenSet = React.useMemo(() => new Set(hiddenKinds), [hiddenKinds])
+      const visibleNodes = React.useMemo(
+        () => (layout === null ? [] : layout.nodes.filter(node => !hiddenSet.has(node.kind))),
+        [layout, hiddenSet],
+      )
+      const trimmedQuery = query.trim()
+      const searchActive = trimmedQuery !== '' && search.query === trimmedQuery && !search.loading
+      const selected = layout === null ? null : (layout.byPath.get(selectedPath) ?? null)
+
+      React.useEffect(() => {
+        if (layout === null || size.width === 0 || size.height === 0) return
+        setView(starFitView(layout, size.width, size.height))
+      }, [layout, size.width, size.height])
+
+      React.useEffect(() => {
+        const value = query.trim()
+        const requestId = ++searchSeq.current
+        if (value === '' || scope === null || phase !== 'ready') {
+          setSearch({ query: '', paths: [], hits: {}, truncated: false, loading: false, error: '' })
+          return
+        }
+        setSearch({ query: value, paths: [], hits: {}, truncated: false, loading: true, error: '' })
+        const timer = window.setTimeout(async () => {
+          try {
+            const result = await requestMemory({ action: 'search', scope, query: value, limit: 50 })
+            if (requestId !== searchSeq.current) return
+            const hits = {}
+            for (const match of result.matches ?? []) {
+              if (hits[match.path] === undefined) hits[match.path] = match
+            }
+            setSearch({
+              query: value,
+              paths: Object.keys(hits),
+              hits,
+              truncated: result.truncated === true,
+              loading: false,
+              error: '',
+            })
+          } catch (error) {
+            if (requestId !== searchSeq.current) return
+            setSearch({
+              query: value,
+              paths: [],
+              hits: {},
+              truncated: false,
+              loading: false,
+              error: errorMessage(t, error),
+            })
+          }
+        }, 220)
+        return () => window.clearTimeout(timer)
+      }, [query, scope, phase])
+
+      React.useEffect(() => {
+        setFull({ path: '', phase: 'idle', content: '', error: '' })
+      }, [selectedPath, scope])
+
+      React.useEffect(() => {
+        if (layout === null) return
+        const canvas = canvasRef.current
+        if (canvas === null) return
+        const paint = currentNow => paintStarMap(canvas, layout, view, {
+          t,
+          width: size.width,
+          height: size.height,
+          now: currentNow,
+          hoverPath,
+          selectedPath,
+          hiddenKinds,
+          searchActive,
+          searchPaths: search.paths,
+        })
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+          paint(performance.now())
+          return
+        }
+        let frame = 0
+        let last = 0
+        const tick = currentNow => {
+          if (currentNow - last >= 40) {
+            paint(currentNow)
+            last = currentNow
+          }
+          frame = window.requestAnimationFrame(tick)
+        }
+        frame = window.requestAnimationFrame(tick)
+        return () => window.cancelAnimationFrame(frame)
+      }, [
+        layout, view, size.width, size.height, hoverPath, selectedPath, hiddenKinds,
+        searchActive, search.paths, t,
+      ])
+
+      React.useEffect(() => {
+        const canvas = canvasRef.current
+        if (canvas === null || layout === null || phase !== 'ready') return
+        const onWheel = event => {
+          event.preventDefault()
+          const rect = canvas.getBoundingClientRect()
+          const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : 0.00125))
+          setHoverPath('')
+          setView(current => starZoomedView(
+            current,
+            size.width,
+            size.height,
+            event.clientX - rect.left,
+            event.clientY - rect.top,
+            factor,
+          ))
+        }
+        canvas.addEventListener('wheel', onWheel, { passive: false })
+        return () => canvas.removeEventListener('wheel', onWheel)
+      }, [phase, layout, size.width, size.height])
+
+      function hitStar(clientX, clientY) {
+        const canvas = canvasRef.current
+        if (canvas === null || layout === null) return null
+        const rect = canvas.getBoundingClientRect()
+        const x = clientX - rect.left
+        const y = clientY - rect.top
+        let best = null
+        let bestDistance = Infinity
+        for (const node of visibleNodes) {
+          const nodeX = size.width / 2 + view.x + node.x * view.scale
+          const nodeY = size.height / 2 + view.y + node.y * view.scale
+          const radius = Math.max(
+            node.kind === 'rollout' ? 1.15 : node.kind === 'summary' ? 5.4 : 2.5,
+            node.radius * view.scale,
+          )
+          const distance = Math.hypot(x - nodeX, y - nodeY)
+          if (distance <= Math.max(12, radius + 7) && distance < bestDistance) {
+            best = node
+            bestDistance = distance
+          }
+        }
+        return best
+      }
+
+      function onPointerDown(event) {
+        if (phase !== 'ready' || layout === null || event.button !== 0) return
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+        dragRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          origin: { ...view },
+          moved: false,
+        }
+        setDragging(true)
+        setHoverPath('')
+      }
+
+      function onPointerMove(event) {
+        const drag = dragRef.current
+        if (drag !== null && drag.pointerId === event.pointerId) {
+          const dx = event.clientX - drag.startX
+          const dy = event.clientY - drag.startY
+          if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true
+          if (drag.moved) {
+            setView({ scale: drag.origin.scale, x: drag.origin.x + dx, y: drag.origin.y + dy })
+          }
+          return
+        }
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+          const hit = hitStar(event.clientX, event.clientY)
+          const nextPath = hit === null ? '' : hit.path
+          if (nextPath !== hoverPath) setHoverPath(nextPath)
+        }
+      }
+
+      function onPointerUp(event) {
+        const drag = dragRef.current
+        if (drag === null) return
+        dragRef.current = null
+        setDragging(false)
+        if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+        if (!drag.moved) {
+          const hit = hitStar(event.clientX, event.clientY)
+          setSelectedPath(hit === null ? '' : hit.path)
+        }
+      }
+
+      function onPointerCancel() {
+        dragRef.current = null
+        setDragging(false)
+      }
+
+      function onPointerLeave() {
+        if (dragRef.current === null) setHoverPath('')
+      }
+
+      function zoomAtCenter(factor) {
+        if (size.width === 0 || size.height === 0) return
+        setView(current => starZoomedView(current, size.width, size.height, size.width / 2, size.height / 2, factor))
+      }
+
+      function onKeyDown(event) {
+        if (event.key === 'Escape') {
+          if (selectedPath !== '') setSelectedPath('')
+          return
+        }
+        if (event.key === '+' || event.key === '=') {
+          event.preventDefault()
+          zoomAtCenter(1.25)
+          return
+        }
+        if (event.key === '-' || event.key === '_') {
+          event.preventDefault()
+          zoomAtCenter(0.8)
+          return
+        }
+        if (event.key === '0' && layout !== null) {
+          event.preventDefault()
+          setView(starFitView(layout, size.width, size.height))
+          return
+        }
+        const pan = { ArrowLeft: [34, 0], ArrowRight: [-34, 0], ArrowUp: [0, 34], ArrowDown: [0, -34] }[event.key]
+        if (pan !== undefined) {
+          event.preventDefault()
+          setView(current => ({ ...current, x: current.x + pan[0], y: current.y + pan[1] }))
+        }
+      }
+
+      async function readSelectedFull() {
+        if (selected === null) return
+        const path = selected.path
+        setFull({ path, phase: 'loading', content: '', error: '' })
+        try {
+          const result = await requestMemory({ action: 'read', scope, path })
+          setFull(previous => previous.path === path ? {
+            path, phase: 'ready', content: result.file.content, error: '',
+          } : previous)
+        } catch (error) {
+          setFull(previous => previous.path === path ? {
+            path, phase: 'error', content: '', error: errorMessage(t, error),
+          } : previous)
+        }
+      }
+
+      function chooseScope(nextScope) {
+        if (nextScope === scope) return
+        setAtlas(null)
+        setSelectedPath('')
+        setScope(nextScope)
+      }
+
+      function toggleKind(kind) {
+        setHiddenKinds(current => (
+          current.includes(kind) ? current.filter(value => value !== kind) : [...current, kind]
+        ))
+      }
+
+      function renderDetail() {
+        if (selected === null) return null
+        const hit = search.hits[selected.path]
+        const shown = full.path === selected.path ? full : { path: '', phase: 'idle', content: '', error: '' }
+        const color = STAR_KIND_COLORS[selected.kind] ?? '#f4e4b8'
+        return h('aside', { className: 'dshsm-detail', 'aria-label': t('starDetailLabel') },
+          h('div', { className: 'dshsm-detailhead' },
+            h('div', { className: 'dshsm-detailtext' },
+              h('div', { className: 'dshsm-detailkind' },
+                h('span', { className: 'dshsm-detaildot', style: { color } }),
+                t(STAR_KIND_LABEL_KEYS[selected.kind] ?? 'kindSummary')),
+              h('h2', { className: 'dshsm-detailtitle' }, starNodeTitle(selected, t)),
+              h('p', { className: 'dshsm-path' }, selected.path)),
+            h('button', {
+              type: 'button',
+              className: 'dshsm-detailclose',
+              'aria-label': t('starClose'),
+              onClick: () => setSelectedPath(''),
+            }, '×')),
+          h('div', { className: 'dshsm-detailbody' },
+            hit === undefined
+              ? null
+              : h('div', { className: 'dshsm-hit' }, `${tf(t, 'starMatchLine', { line: hit.line })} · ${hit.text}`),
+            h('p', { className: 'dshsm-excerpt' }, selected.excerpt === '' ? t('starNoText') : selected.excerpt),
+            shown.phase === 'loading' ? h('p', { className: 'dshsm-detailnote' }, t('starReading')) : null,
+            shown.phase === 'error'
+              ? h('p', { className: 'dshsm-detailnote', role: 'alert' }, `${t('starReadFailed')} ${shown.error}`)
+              : null,
+            shown.phase === 'ready' ? h('pre', { className: 'dshsm-full' }, shown.content) : null,
+            h('div', { className: 'dshsm-detailactions' },
+              h('button', {
+                type: 'button',
+                className: 'dshsm-linkbtn',
+                disabled: shown.phase === 'loading',
+                onClick: () => {
+                  if (shown.phase === 'ready') setFull({ path: '', phase: 'idle', content: '', error: '' })
+                  else void readSelectedFull()
+                },
+              }, shown.phase === 'ready' ? t('starHideFull') : t('starReadFull')),
+              h('button', {
+                type: 'button',
+                className: 'dshsm-linkbtn',
+                onClick: () => { if (typeof openSettings === 'function') openSettings() },
+              }, t('starEditInSettings'))),
+            h('p', { className: 'dshsm-updated' }, tf(t, 'starUpdated', { time: formatTime(selected.updatedAt) }))))
+      }
+
+      let searchNote = ''
+      let searchNoteError = false
+      if (trimmedQuery !== '') {
+        if (search.loading) searchNote = t('starSearching')
+        else if (search.error !== '') {
+          searchNote = search.error
+          searchNoteError = true
+        } else if (search.query === trimmedQuery) {
+          searchNote = search.paths.length === 1
+            ? t('starMatchesOne')
+            : tf(t, 'starMatches', { count: search.paths.length })
+          if (search.paths.length === 0) {
+            searchNote = tf(t, 'starNoMatches', { query: trimmedQuery })
+          } else if (search.truncated) {
+            searchNote += ` · ${tf(t, 'starSearchTruncated', { count: search.paths.length })}`
+          }
+        }
+      }
+
+      const kindOrder = ['summary', 'handbook', 'rollout', 'skill', 'note', 'legacy']
+      const allHidden = phase === 'ready' && layout !== null && layout.nodes.length > 0 && visibleNodes.length === 0
+      const projectTitleCounts = new Map()
+      for (const project of catalog.projects ?? []) {
+        const name = project.title || project.path
+        projectTitleCounts.set(name, (projectTitleCounts.get(name) ?? 0) + 1)
+      }
+      return h(React.Fragment, null,
+        h('style', null, STARMAP_STYLES),
+        h('section', { className: 'dshsm-page' },
+          h('header', { className: 'dshsm-head' },
+            h('div', { className: 'dshsm-intro' },
+              h('p', { className: 'dshsm-kicker' }, t('starKicker')),
+              h('h1', { className: 'dshsm-title' }, t('starTitle')),
+              h('p', { className: 'dshsm-sub' }, t('starSubtitle'))),
+            h('div', { className: 'dshsm-tools' },
+              h('label', { className: 'dshsm-sronly', htmlFor: 'dshsm-scope' }, t('starScope')),
+              h('select', {
+                id: 'dshsm-scope',
+                className: 'dshsm-select',
+                value: scope ?? 'global',
+                'aria-label': t('starScope'),
+                onChange: event => chooseScope(event.target.value),
+              },
+              h('option', { value: 'global' }, t('starScopeGlobal')),
+              (catalog.projects ?? []).map(project => {
+                const name = project.title || project.path
+                const suffix = (projectTitleCounts.get(name) ?? 0) > 1 ? ` — ${project.path}` : ''
+                return h('option', { key: project.path, value: project.path, title: project.path },
+                  `${t('starScopeProject')} · ${name}${suffix}`)
+              })),
+              h('div', { className: 'dshsm-search' },
+                h('span', { className: 'dshsm-searchicon' }, h(SearchGlyph, { size: 14 })),
+                h('input', {
+                  type: 'search',
+                  className: 'dshsm-input',
+                  value: query,
+                  disabled: phase !== 'ready',
+                  placeholder: t('starSearch'),
+                  'aria-label': t('starSearch'),
+                  onChange: event => setQuery(event.target.value),
+                }),
+                query === ''
+                  ? null
+                  : h('button', {
+                    type: 'button',
+                    className: 'dshsm-clear',
+                    'aria-label': t('starSearchClear'),
+                    title: t('starSearchClear'),
+                    onClick: () => setQuery(''),
+                  }, '×')),
+              h('button', {
+                type: 'button',
+                className: 'dshsm-toolbtn',
+                title: t('starSettingsHint'),
+                onClick: () => { if (typeof openSettings === 'function') openSettings() },
+              }, h(SettingsGearGlyph, { size: 14 }), t('starSettings')),
+              h('button', {
+                type: 'button',
+                className: 'dshsm-iconbtn',
+                title: t('starRefresh'),
+                'aria-label': t('starRefresh'),
+                disabled: phase === 'loading',
+                onClick: () => setReloadToken(value => value + 1),
+              }, h(ReloadIcon, { size: 15 })))),
+          h('div', { className: 'dshsm-stage' },
+            h('div', { className: 'dshsm-canvaswrap' },
+              h('canvas', {
+                ref: canvasRef,
+                className: `dshsm-canvas${dragging ? ' is-dragging' : ''}${hoverPath !== '' ? ' is-pointing' : ''}`,
+                tabIndex: 0,
+                role: 'img',
+                'aria-label': `${t('starTitle')} — ${t('starMapHint')}`,
+                onPointerDown,
+                onPointerMove,
+                onPointerUp,
+                onPointerCancel,
+                onPointerLeave,
+                onKeyDown,
+              }),
+              phase === 'loading'
+                ? h('div', { className: 'dshsm-state' },
+                  h('span', { className: 'dshsm-spinner' }),
+                  h('p', null, t('starLoading')))
+                : phase === 'error'
+                  ? h('div', { className: 'dshsm-state' },
+                    h('strong', null, t('starLoadFailed')),
+                    h('p', null, loadError),
+                    h('button', {
+                      type: 'button',
+                      className: 'dshsm-retry',
+                      onClick: () => setReloadToken(value => value + 1),
+                    }, t('starRetry')))
+                  : atlas !== null && atlas.files.length === 0
+                    ? h('div', { className: 'dshsm-state' },
+                      h('strong', null, t('starEmptyTitle')),
+                      h('p', null, t('starEmptyBody')))
+                    : allHidden
+                      ? h('div', { className: 'dshsm-state' }, h('p', null, t('starAllHidden')))
+                      : null,
+              phase === 'ready' && layout !== null
+                ? h('div', { className: 'dshsm-zoomer' },
+                  h('button', {
+                    type: 'button', className: 'dshsm-zoom', title: t('starZoomOut'),
+                    'aria-label': t('starZoomOut'), onClick: () => zoomAtCenter(0.8),
+                  }, '−'),
+                  h('button', {
+                    type: 'button', className: 'dshsm-zoom', title: t('starFit'),
+                    'aria-label': t('starFit'),
+                    onClick: () => setView(starFitView(layout, size.width, size.height)),
+                  }, '◎'),
+                  h('button', {
+                    type: 'button', className: 'dshsm-zoom', title: t('starZoomIn'),
+                    'aria-label': t('starZoomIn'), onClick: () => zoomAtCenter(1.25),
+                  }, '+'))
+                : null),
+            selected === null || phase !== 'ready' ? null : renderDetail()),
+          h('footer', { className: 'dshsm-legend' },
+            kindOrder.map(kind => {
+              const hidden = hiddenSet.has(kind)
+              const count = atlas?.counts?.[kind] ?? 0
+              return h('button', {
+                key: kind,
+                type: 'button',
+                className: `dshsm-legenditem${hidden ? ' is-off' : ''}`,
+                'aria-pressed': !hidden,
+                onClick: () => toggleKind(kind),
+              },
+              h('span', { className: 'dshsm-legenddot', style: { color: STAR_KIND_COLORS[kind] } }),
+              `${t(STAR_KIND_LABEL_KEYS[kind])} ${count}`)
+            }),
+            searchNote === ''
+              ? h('span', { className: 'dshsm-hint' }, t('starMapHint'))
+              : h('span', {
+                className: `dshsm-searchnote${searchNoteError ? ' is-error' : ''}`,
+                role: 'status',
+                'aria-live': 'polite',
+              }, searchNote))))
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -1142,6 +2456,23 @@ const STYLES = [
           name: 'settings.section.icon',
           id: SETTINGS_SECTION_ID,
         }, MemoryIcon))
+        ctx.effect(() => ctx.slots.inject('main', function* () {
+          yield ctx.slots.register({
+            name: 'main',
+            key: STAR_PANEL_ID,
+            inject: () => ({ t: ctx.locale.bind(NS), openSettings: () => openMemorySettings(ctx) }),
+          }, StarMapPanel)
+          yield ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+            name: 'sidebar.panellist',
+            id: STAR_PANEL_ID,
+            order: 30,
+            label: () => ctx.locale.bind(NS)('starLabel'),
+          }, StarMapGlyph))
+          yield () => {
+            const layout = typeof ctx.get === 'function' ? ctx.get('layout') : null
+            if (layout?.panelInfo?.getSnapshot()?.activePanelId === STAR_PANEL_ID) layout.selectPanel(null)
+          }
+        }), 'dsh-alice-memory: star map panel')
       },
     }
   },

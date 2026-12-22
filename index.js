@@ -336,6 +336,75 @@ function automationView(autoUpdate, scope) {
   }
 }
 
+const ATLAS_EXCERPT_CHARS = 240
+
+function atlasPlainText(markdown) {
+  return markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}#{1,6}\s+.*$/gm, ' ')
+    .replace(/^\s{0,3}>\s?/gm, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`~|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^v1\s+/i, '')
+    .trim()
+}
+
+function atlasTitle(markdown) {
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (line === '' || line === 'v1') continue
+    const heading = /^#{1,6}\s+(.+?)\s*#*$/.exec(line)
+    if (heading !== null) return heading[1].replace(/[*_`~]/g, '').trim()
+    const plain = atlasPlainText(line)
+    if (plain !== '') return plain.slice(0, 100)
+  }
+  return ''
+}
+
+/**
+ * A read-only projection of one scope for the client star map. File bodies
+ * stay on the host: the browser receives only a short excerpt and metadata.
+ */
+export async function buildMemoryAtlas(scope) {
+  const files = await scope.store.list()
+  const entries = []
+  for (const file of files) {
+    let full
+    try {
+      full = await scope.store.read(file.path)
+    } catch (error) {
+      if (error?.code === 'ENOENT') continue
+      throw error
+    }
+    const kind = file.path === 'MEMORY.md' ? 'legacy' : file.kind
+    const excerpt = atlasPlainText(full.content)
+    entries.push({
+      path: file.path,
+      kind,
+      title: atlasTitle(full.content),
+      excerpt: excerpt.length > ATLAS_EXCERPT_CHARS
+        ? `${excerpt.slice(0, ATLAS_EXCERPT_CHARS - 1).trimEnd()}…`
+        : excerpt,
+      updatedAt: file.updatedAt,
+      bytes: file.bytes,
+      lines: file.lines,
+    })
+  }
+  const counts = {}
+  for (const entry of entries) counts[entry.kind] = (counts[entry.kind] ?? 0) + 1
+  return {
+    scope: scope.kind,
+    scopeTitle: scope.title ?? '',
+    root: scope.store.root,
+    generatedAt: new Date().toISOString(),
+    counts,
+    files: entries,
+  }
+}
+
 function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope, getConsolidation }) {
   async function touch(scope) {
     scope.state.dirty = true
@@ -348,6 +417,7 @@ function createMemoryApi({ vault, maxSummaryChars, autoUpdate, statePathByScope,
     const scope = await vault.scopeFor(payload.scope)
     const store = scope.store
 
+    if (action === 'atlas') return await buildMemoryAtlas(scope)
     if (action === 'list') {
       const files = (await store.list()).map(({ content: _content, ...info }) => info)
       return {
