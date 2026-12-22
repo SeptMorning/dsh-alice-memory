@@ -14,19 +14,20 @@ test('a fresh scope uses MEMORY.md as the overview', async (t) => {
 
   assert.equal((await store.read('MEMORY.md')).kind, 'summary')
   await assert.rejects(store.read('memory_summary.md'), /path must be/)
-  const kinds = (await store.list()).map(file => file.kind).sort()
-  assert.deepEqual(kinds, ['summary'])
+  assert.deepEqual((await store.list()).map(file => file.kind), ['summary'])
+  await ensureMemoryInstructions(root)
+  assert.deepEqual((await store.list()).map(file => file.kind), ['summary', 'instructions'])
 })
 
-test('the single shared MEMORY_INSTRUCT.md is created in DSH home and never overwritten', async (t) => {
-  const home = await mkdtemp(join(tmpdir(), 'alice-store-instructions-'))
-  t.after(() => rm(home, { recursive: true, force: true }))
+test('the single shared MEMORY_INSTRUCT.md is created in the global memory root and never overwritten', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'alice-store-instructions-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
 
-  const path = await ensureMemoryInstructions(home)
-  assert.equal(path, join(home, MEMORY_INSTRUCT_FILE))
+  const path = await ensureMemoryInstructions(root)
+  assert.equal(path, join(root, MEMORY_INSTRUCT_FILE))
   assert.match(await readFile(path, 'utf8'), /guide for the Alice Memory system/)
   await writeFile(path, 'custom instructions\n', 'utf8')
-  await ensureMemoryInstructions(home)
+  await ensureMemoryInstructions(root)
   assert.equal(await readFile(path, 'utf8'), 'custom instructions\n')
 })
 

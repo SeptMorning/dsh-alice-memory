@@ -8,7 +8,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 - 项目记忆保存当前工作区的知识，位于 `<项目根>/.deepseek-harness/alice-memory-v2`。
 - 两个作用域各自是普通 Markdown 目录，面板、助手工具和后台维护操作同一批文件，没有第二份隐藏数据库。
 - 每个完成的回合只写会话记录；空闲整理或“立即整理”把上次整理之后的新记录整理为一个长期手册时间片，并更新 `MEMORY.md`。
-- 系统级 `$DSH_HOME/MEMORY_INSTRUCT.md` 由用户的 `~/.dsh/AGENTS.md` 引用，随 AGENTS 的既有 baseline 进入上下文；插件不再注册独立的 `systemPrompt` section。`MEMORY.md` 和其他记忆正文不会被自动注入，由 `alice_memory` 按需读取。
+- 唯一的 `MEMORY_INSTRUCT.md` 位于全局记忆根目录。插件注册 `dsh-alice-memory:instructions` systemPrompt section，在每次请求时把它的**全文**直接带入系统提示；`MEMORY.md` 和其他记忆正文不会被自动注入，由 `alice_memory` 按需读取。
 - 旧版布局会在 `ensure()` 时迁移：旧 `MEMORY.md` 转为带原时间的 `handbook/` 时间片，旧 `memory_summary.md` 成为新的 `MEMORY.md`。
 - 记忆数据位于独立的全局 / 项目数据目录，不在插件安装目录。插件卸载时 `ctx.effect` 只清理定时器和 `AbortController`，不删除任何记忆、状态或备份；重装后继续读取原目录。
 
@@ -20,7 +20,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 
 1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate`、`idleMinutes` 和 `idleOffPeakOnly`。
 2. 创建全局 store/state，并构造 vault。`lib/project-root.js` 的 `resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd；提示、工具和自动维护共用这一实现。启动时 `ensure()` 全局 store 和已经存在目录的已注册项目，让旧布局迁移。
-3. 调用 `lib/memory-instructions.js` 的 `ensureMemoryInstructions(defaultDshHome())`：只在 `$DSH_HOME/MEMORY_INSTRUCT.md` 不存在时写一次默认说明，不覆盖用户编辑；插件不注册 `systemPrompt` section。用户可在 `~/.dsh/AGENTS.md` 中引用它，与 AGENTS 一起进入上下文。
+3. 调用 `lib/memory-instructions.js` 的 `ensureMemoryInstructions(globalRoot)`：只在全局根目录的 `MEMORY_INSTRUCT.md` 不存在时写一次默认模板，不覆盖用户编辑。注册 `dsh-alice-memory:instructions` systemPrompt section，`text()` 读取该文件全文并直接注入系统提示（不是让模型去读一个指针）。项目作用域不创建这个文件。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
 5. 注入可选的 `llm` 服务并挂接维护队列 `attachAutoMemory`，`enabled: autoUpdate` 只控制回合提炼与闲时整理等自动触发；设置页的立即整理始终可用。自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`（包括排队中或运行中的立即整理）。没有 LLM 服务时仍可手动编辑与读取，立即整理返回 `LLM_UNAVAILABLE`。
 6. 注入可选的 `webServer`，注册 `POST /dsh-alice-memory/api`（含供星图使用的只读 `atlas` 投影）。没有 Web 载体时工具和提示仍工作。
@@ -31,10 +31,10 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 
 `createMemoryStore({ root })` 提供 `ensure`、`list`、`read`、`create`、`update`、`append`、`deleteFile` 和 `search`。
 
-- 路径以 `/` 分隔并相对该作用域的根目录；拒绝绝对路径、空段、`.`、`..`、NUL 与非 `.md` 文件。只允许核心文件 `MEMORY.md`，以及 `handbook/`、`rollout_summaries/`、`skills/` 和 `extensions/ad_hoc/notes/` 下的 `.md` 文件。`AGENTS.md` 不属于任何允许路径。
+- 路径以 `/` 分隔并相对该作用域的根目录；拒绝绝对路径、空段、`.`、`..`、NUL 与非 `.md` 文件。只允许核心文件 `MEMORY.md`、`MEMORY_INSTRUCT.md`，以及 `handbook/`、`rollout_summaries/`、`skills/` 和 `extensions/ad_hoc/notes/` 下的 `.md` 文件。`AGENTS.md` 不属于任何允许路径。
 - 文件版本是 UTF-8 内容的 SHA-256。更新和删除必须带最新版本号；冲突时返回 `REVISION_CONFLICT`，不覆盖外部编辑。
 - 同一 store 的所有修改排入 Promise 队列。更新先写同目录临时文件再 `rename`；新建用 `wx`；`append` 在同一队列内保留原内容并追加。
-- 搜索跳过 `MEMORY.md`，按不区分大小写的同线关键词匹配；所有命中按所在文件的 `updatedAt` 降序排序，再截到上限（每项带 `updatedAt`）。`index.js` 把全局与项目结果按时间混排后同样取前 N 条。
+- 搜索跳过 `MEMORY.md` 和 `MEMORY_INSTRUCT.md`，按不区分大小写的同线关键词匹配；所有命中按所在文件的 `updatedAt` 降序排序，再截到上限（每项带 `updatedAt`）。`index.js` 把全局与项目结果按时间混排后同样取前 N 条。
 - `ensure()` 会检测旧的 `memory_summary.md`：把旧 `MEMORY.md` 写入 `handbook/<原 mtime>-<内容 hash>.md` 并保留 mtime，再把 `memory_summary.md` 放到 `MEMORY.md`、删除旧摘要文件；已迁移的 store 不做任何事。
 
 ### 自动维护：`lib/auto-memory.js`
@@ -76,7 +76,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 - 编辑器有 `content`/`original`、版本号和未保存保护；保存/请求期间只读。停止输入约 1.2 秒后自动保存；保存失败会显示错误并等待手动重试。当前打开的文件没有未保存修改且 revision 变化时，轮询会重新读取；有未保存修改时不会覆盖。
 - 自动更新开启时每 3.5 秒轮询 `catalog` 与当前作用域的 `list`，刷新项目列表、文件、自动维护状态和备份状态。
 
-星图是另一个 `main` 面板（key `alice-memory-map`），并在 `sidebar.panellist` 以同一 id、order 30 注册「爱丽丝的记忆星图」入口。它只读取 `atlas`、已有的 `search` 和 `read`，不写记忆。`atlas` 在 Host 读取文件并生成标题、短摘录、字节数和时间元数据，不把全文送到浏览器；`MEMORY.md` 以 `summary` 类型进入星图。
+星图是另一个 `main` 面板（key `alice-memory-map`），并在 `sidebar.panellist` 以同一 id、order 30 注册「爱丽丝的记忆星图」入口。它只读取 `atlas`、已有的 `search` 和 `read`，不写记忆。`atlas` 在 Host 读取文件并生成标题、短摘录、字节数和时间元数据，不把全文送到浏览器；`buildMemoryAtlas` 跳过 `MEMORY_INSTRUCT.md`，`MEMORY.md` 以 `summary` 类型进入星图。
 
 画布布局是纯客户端展示：`MEMORY.md` 位于中心；长期手册按时间由新到旧沿金色螺旋向外，每条会话记录按**修改时间最近**归到某片手册周围成为星尘（连线只表示时间邻近，不表示引用来源）；技能、便笺组成外围小星座。画布支持拖拽、滚轮、按钮缩放、命中测试、选星后的只读详情卡和全文读取；搜索命中会点亮对应星星，图例可按类型隐藏。细节见 [README](../README.md#记忆星图)。
 
@@ -88,21 +88,21 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 
 ## 记忆指引的带入
 
-- 只有一份系统级 `$DSH_HOME/MEMORY_INSTRUCT.md`。`ensureMemoryInstructions(defaultDshHome())` 只在它不存在时写默认模板，不覆盖用户编辑；各记忆作用域不保存 `MEMORY_INSTRUCT.md`。
-- 插件不注册自己的 `systemPrompt` section。DSH 自带的 `dsh-agent-instructions` 只识别 `AGENTS.md` / `CLAUDE.md`；因此本机在 `~/.dsh/AGENTS.md` 中加了一行「使用前读 `~/.dsh/MEMORY_INSTRUCT.md`」，该引用随既有 AGENTS baseline 进入上下文，由模型按引用读文件。
-- 这份指引的作用只是让助手知道有 Alice 记忆系统可以使用，并说明结构、按需读取、写入边界与自动维护；不是每轮请求都重复的系统提示。`alice_memory` 工具自己的 description 也说明记忆系统和 `MEMORY.md` 的读取顺序。
+- 只有全局记忆根目录有一份 `MEMORY_INSTRUCT.md`。`ensureMemoryInstructions(globalRoot)` 只在它不存在时写默认模板，不覆盖用户编辑；项目作用域没有也不创建 `MEMORY_INSTRUCT.md`。
+- DSH 自带的 user-global `dsh-agent-instructions` 加载器只识别 `AGENTS.md` / `CLAUDE.md`，没有为额外全局文件名提供候选配置。因此插件使用 DSH 的 `systemPrompt.section` 扩展点，将 `MEMORY_INSTRUCT.md` 的全文作为 `dsh-alice-memory:instructions` 直接带入系统提示；内容与文件相同，不是指示模型去找文件的说明。这使指引和 `AGENTS.md` 一样成为每次请求都可见的强约束文本，而非按需读取。
+- 这份指引让助手知道有 Alice 记忆系统可以使用，并说明结构、按需读取、写入边界与自动维护。`MEMORY.md`、手册、会话记录等记忆正文仍只由 `alice_memory` 按需读取；`alice_memory` 工具自己的 description 也说明读取顺序。
 - `MEMORY.md`、手册、会话记录等记忆正文仍只由 `alice_memory` 按需读取；插件不会把它们注入提示。
 
 `agent/pre-step` 仍等待自动队列清空后再 `next()`，保证回合维护完成后才开始下一步。
 
 ## 指令文件边界
 
-`~/.dsh/AGENTS.md` 和项目 `AGENTS.md` 不属于记忆目录。工具、面板 API、回合维护和闲时整理没有指向它们的写路径；提示词明确说明全局约定由用户决定，助手可以建议但未经明确授权不能修改。本机 `~/.dsh/AGENTS.md` 里那段指向 `MEMORY_INSTRUCT.md` 的引用是用户授权加上的轻量入口，不是插件的记忆写入。记忆只是辅助回忆层，必须始终遵守的规则应留在指令文件或版本控制文档中。
+`~/.dsh/AGENTS.md` 和项目 `AGENTS.md` 不属于记忆目录。工具、面板 API、回合维护和闲时整理没有指向它们的写路径；提示词明确说明全局约定由用户决定，助手可以建议但未经明确授权不能修改。记忆只是辅助回忆层，必须始终遵守的规则应留在指令文件或版本控制文档中。
 
 ## 验证边界
 
 - `test/auto-memory.test.js` 只覆盖自动维护里需要设计验证的部分：回合摘录、两字段 JSON 解析、双作用域会话记录写入、`MEMORY.md`/手册只由整理更新、增量水位、时间片新建、回合触发不重放、失败重试合并、凭据脱敏、闲时整理、立即整理（路由、去重、状态）、rollout 保留上限、关键词检索的时间排序与全局/项目混排。简单 CRUD 由存储层结构约束保证，不堆测试。
-- `test/memory-store.test.js` 覆盖新布局：新 store 的 `MEMORY.md`、系统级 `MEMORY_INSTRUCT.md` 只创建一次且不覆盖已有内容，以及旧 `MEMORY.md` 到 handbook 时间片、旧 `memory_summary.md` 到 `MEMORY.md` 的一次性迁移。
+- `test/memory-store.test.js` 覆盖新布局：新 store 的 `MEMORY.md`、全局根目录 `MEMORY_INSTRUCT.md` 只创建一次且不覆盖已有内容，以及旧 `MEMORY.md` 到 handbook 时间片、旧 `memory_summary.md` 到 `MEMORY.md` 的一次性迁移。
 - `test/star-map.test.js` 覆盖 `atlas` 投影：标题与摘要提取、计数、正文不外发。
 - 面板和工具依赖真实 DSH Web 宿主才能验证：插件管理器安装、客户端槽位、主题、本地 API、工具声明和 GUI 交互。自动维护的最终效果依赖当前模型提供方。
 - 当前不包含用量排序、多代理整合流水线、外部记忆导入、向量索引、附件、文件重命名、加密、通用自动备份或跨设备同步。

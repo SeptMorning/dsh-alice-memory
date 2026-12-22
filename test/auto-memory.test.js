@@ -20,7 +20,8 @@ import {
   SUMMARY_TARGET_CHARS,
 } from '../lib/auto-memory.js'
 import { createMemoryStore } from '../lib/memory-store.js'
-import { mergeSearchResults } from '../index.js'
+import { ensureMemoryInstructions } from '../lib/memory-instructions.js'
+import { mergeSearchResults, renderMemoryInstructions } from '../index.js'
 
 function streamOf(chunks) {
   return {
@@ -680,4 +681,16 @@ test('keyword search ranks handbook slices newest first and merges global with p
     'project:handbook/new.md',
   ])
   assert.equal(merged.truncated, true)
+})
+
+test('the system prompt receives the full text of the one global MEMORY_INSTRUCT.md', async (t) => {
+  const env = await makeScopes(t)
+  await ensureMemoryInstructions(env.globalRoot)
+
+  assert.equal(
+    renderMemoryInstructions(env.globalRoot),
+    (await env.globalStore.read('MEMORY_INSTRUCT.md')).content.trim(),
+  )
+  assert.match(renderMemoryInstructions(env.globalRoot), /guide for the Alice Memory system/)
+  await assert.rejects(env.projectStore.read('MEMORY_INSTRUCT.md'), error => error.code === 'NOT_FOUND')
 })
