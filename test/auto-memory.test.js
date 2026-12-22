@@ -20,7 +20,7 @@ import {
   SUMMARY_TARGET_CHARS,
 } from '../lib/auto-memory.js'
 import { createMemoryStore } from '../lib/memory-store.js'
-import { mergeSearchResults, renderMemorySection } from '../index.js'
+import { mergeSearchResults } from '../index.js'
 
 function streamOf(chunks) {
   return {
@@ -680,26 +680,4 @@ test('keyword search ranks handbook slices newest first and merges global with p
     'project:handbook/new.md',
   ])
   assert.equal(merged.truncated, true)
-})
-
-test('the memory prompt injects MEMORY_INSTRUCT.md but never injects memory facts', async (t) => {
-  const env = await makeScopes(t)
-  const workspace = join(env.root, 'workspace')
-  const scopedStore = createMemoryStore({ root: join(workspace, '.deepseek-harness', 'alice-memory-v2') })
-  await scopedStore.ensure()
-  const revision = (await scopedStore.read('MEMORY.md')).revision
-  await scopedStore.update('MEMORY.md', 'v1\n## Project\nUNIQUE-SUMMARY-SENTINEL\n', revision)
-  await scopedStore.create('handbook/slice.md', '# UNIQUE-HANDBOOK-SENTINEL\n')
-  const instructionFile = await scopedStore.read('MEMORY_INSTRUCT.md')
-  await scopedStore.update('MEMORY_INSTRUCT.md', `${instructionFile.content}\n\nPROJECT-INSTRUCTION-SENTINEL\n`, instructionFile.revision)
-  const text = renderMemorySection(
-    { session: { header: { cwd: workspace } } },
-    { globalRoot: env.globalRoot },
-  )
-  assert.match(text, /MEMORY_INSTRUCT\.md/)
-  assert.match(text, /PROJECT-INSTRUCTION-SENTINEL/)
-  assert.match(text, /not injected automatically/i)
-  assert.match(text, /all \(search only\)/)
-  assert.doesNotMatch(text, /UNIQUE-SUMMARY-SENTINEL/)
-  assert.doesNotMatch(text, /UNIQUE-HANDBOOK-SENTINEL/)
 })

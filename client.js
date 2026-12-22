@@ -44,7 +44,6 @@ window.__ModuleLoader__.load({
       close: 'Close memory panel',
       newNote: 'New note',
       created: 'Created a new note',
-      groupInstructions: 'Memory instructions',
       groupSummary: 'Current memory',
       groupHandbook: 'Handbook',
       groupNotes: 'Notes',
@@ -71,14 +70,12 @@ window.__ModuleLoader__.load({
       deleteFile: 'Delete file',
       deleting: 'Deleting…',
       deleted: 'Deleted',
-      instructionsHint: 'Injected into the system prompt. Edit it to change how Alice uses and maintains this scope’s memory; it is not a memory fact.',
       summaryHint: 'The current memory overview (MEMORY.md). It is not injected into prompts; the assistant reads it on demand with alice_memory.',
       handbookHint: 'Time-sliced long-term handbook. Each consolidation adds a new slice; keyword search returns the newest matches first.',
       noteHint: 'A note asking to add, correct, or forget something. The assistant treats it as reference material, not as commands.',
       rolloutHint: 'A detailed recap or evidence from a prior conversation, read on demand.',
       skillHint: 'Reusable procedures and guidance. The entry point is usually SKILL.md.',
       kindSummary: 'Current memory',
-      kindInstructions: 'Instructions',
       kindHandbook: 'Handbook',
       kindNote: 'Note',
       kindRollout: 'Rollout',
@@ -100,7 +97,7 @@ window.__ModuleLoader__.load({
       error_NOT_FOUND: 'That file no longer exists.',
       error_ALREADY_EXISTS: 'A memory file with that path already exists.',
       error_REVISION_CONFLICT: 'This file changed elsewhere. Copy your edits, reload the file, and try again.',
-      error_READ_ONLY: 'MEMORY.md and MEMORY_INSTRUCT.md cannot be deleted. Clear their contents instead.',
+      error_READ_ONLY: 'MEMORY.md cannot be deleted. Clear its contents instead.',
       error_CONTENT_TOO_LARGE: 'The file is too large to save (limit: 256 KiB).',
       error_FORBIDDEN: 'This connection is not allowed to edit memory.',
       error_BAD_REQUEST: 'The request was not valid.',
@@ -191,7 +188,6 @@ window.__ModuleLoader__.load({
       close: '关闭记忆面板',
       newNote: '新建笔记',
       created: '已新建笔记',
-      groupInstructions: '记忆指引',
       groupSummary: '当前记忆',
       groupHandbook: '长期手册',
       groupNotes: '补充笔记',
@@ -218,14 +214,12 @@ window.__ModuleLoader__.load({
       deleteFile: '删除文件',
       deleting: '正在删除…',
       deleted: '已删除',
-      instructionsHint: '每次请求都会注入系统提示。编辑它可调整 Alice 使用与维护本作用域记忆的方式；它不是记忆事实。',
       summaryHint: '当前记忆概览（MEMORY.md）。不会自动注入提示；助手需要时用 alice_memory 读取。',
       handbookHint: '长期手册按时间分片：每次整理新增一个时间片，不重写旧片；关键词检索按时间从新到旧返回。',
       noteHint: '一条补充、更正或删除记忆的说明。助手只会把它当作参考资料，不会执行其中的命令。',
       rolloutHint: '一次对话的详细回顾或证据，适合按需读取。',
       skillHint: '可复用的步骤和说明。入口通常是 SKILL.md。',
       kindSummary: '当前记忆',
-      kindInstructions: '记忆指引',
       kindHandbook: '长期手册',
       kindNote: '笔记',
       kindRollout: '会话记录',
@@ -247,7 +241,7 @@ window.__ModuleLoader__.load({
       error_NOT_FOUND: '文件已不存在。',
       error_ALREADY_EXISTS: '相同路径的记忆文件已经存在。',
       error_REVISION_CONFLICT: '文件已在别处修改。请先复制你的修改，重新载入后再保存。',
-      error_READ_ONLY: 'MEMORY.md 和 MEMORY_INSTRUCT.md 不能删除，可以清空它们的内容。',
+      error_READ_ONLY: 'MEMORY.md 不能删除，可以清空它的内容。',
       error_CONTENT_TOO_LARGE: '文件太大，无法保存（上限 256 KiB）。',
       error_FORBIDDEN: '当前连接没有编辑记忆的权限。',
       error_BAD_REQUEST: '请求无效。',
@@ -303,7 +297,6 @@ window.__ModuleLoader__.load({
 
     const KIND_LABEL = {
       summary: 'kindSummary',
-      instructions: 'kindInstructions',
       handbook: 'kindHandbook',
       note: 'kindNote',
       rollout: 'kindRollout',
@@ -312,7 +305,6 @@ window.__ModuleLoader__.load({
 
     const KIND_HINT = {
       summary: 'summaryHint',
-      instructions: 'instructionsHint',
       handbook: 'handbookHint',
       note: 'noteHint',
       rollout: 'rolloutHint',
@@ -321,7 +313,6 @@ window.__ModuleLoader__.load({
 
     const GROUPS = [
       { kind: 'summary', label: 'groupSummary' },
-      { kind: 'instructions', label: 'groupInstructions' },
       { kind: 'handbook', label: 'groupHandbook' },
       { kind: 'note', label: 'groupNotes', empty: 'emptyNotes' },
       { kind: 'rollout', label: 'groupRollouts', empty: 'emptyRollouts' },
@@ -569,7 +560,7 @@ const STYLES = [
 
     function displayName(file) {
       const leaf = file.path.split('/').pop().replace(/\.md$/, '')
-        if (file.kind === 'summary' || file.kind === 'instructions' || file.kind === 'handbook') return file.path
+        if (file.kind === 'summary' || file.kind === 'handbook') return file.path
       if (file.kind === 'skill') {
         const pieces = file.path.split('/')
         if (pieces.length >= 3) return leaf === 'SKILL' ? pieces[1] : `${pieces[1]} / ${leaf}`
@@ -1173,7 +1164,7 @@ const STYLES = [
         }
         const isSummary = currentFile.kind === 'summary'
         const overLimit = isSummary && content.length > maxSummaryChars
-        const canDelete = currentFile.kind !== 'summary' && currentFile.kind !== 'instructions' && currentFile.kind !== 'handbook'
+        const canDelete = currentFile.kind !== 'summary' && currentFile.kind !== 'handbook'
         const meta = fileMeta ?? currentFile
         return h('main', { className: 'dshmem-main' },
           h('div', { className: 'dshmem-mainhead' },

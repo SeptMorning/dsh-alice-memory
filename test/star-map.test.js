@@ -35,6 +35,5 @@ test('the star-map atlas keeps bodies on the host and labels each memory kind', 
   assert.equal(atlas.files.find(file => file.path === 'MEMORY.md').excerpt, 'A clear short summary.')
   assert.equal(atlas.files.find(file => file.path === 'skills/tea-party/SKILL.md').kind, 'skill')
   assert.equal(atlas.files.find(file => file.path === 'extensions/ad_hoc/notes/2026-12-21T12-02-00-n.md').kind, 'note')
-  assert.equal(atlas.files.some(file => file.path === 'MEMORY_INSTRUCT.md'), false)
   assert.ok(atlas.files.every(file => file.excerpt.length <= 240))
 })

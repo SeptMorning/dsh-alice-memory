@@ -48,8 +48,8 @@ Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，
 ## 设计原则
 
 - **两个作用域**：全局与项目记忆结构和维护规则完全相同，只是作用域不同；全局适合跨项目的知识，项目记忆属于当前工作区。
-- **按需读取**：系统提示只注入各作用域的 `MEMORY_INSTRUCT.md`（使用说明），不包含 `MEMORY.md`、手册或目录里的记忆内容。助手需要时读 `MEMORY.md`、按关键词搜索；本会话已读过的内容留在上下文里，不重复注入。
-- **分层结构**：回合记录写入 `rollout_summaries/`；整理时把新记录整理成一个长期手册时间片（`handbook/`）；`MEMORY.md` 是当前记忆概览；`MEMORY_INSTRUCT.md` 说明如何使用和维护记忆。
+- **按需读取**：唯一的 `MEMORY_INSTRUCT.md` 是系统级记忆指引，在 `~/.dsh/AGENTS.md` 中引用它即可随 AGENTS 进入上下文；插件不再注册独立的系统提示。它只让助手知道有记忆系统，不包含 `MEMORY.md`、手册或目录里的记忆内容。助手需要时读 `MEMORY.md`、按关键词搜索；本会话已读过的内容留在上下文里，不重复注入。
+- **分层结构**：回合记录写入 `rollout_summaries/`；整理时把新记录整理成一个长期手册时间片（`handbook/`）；`MEMORY.md` 是当前记忆概览。系统级 `MEMORY_INSTRUCT.md` 说明如何使用和维护记忆。
 - **增量与时间优先**：每次整理只处理 `lastConsolidatedAt` 之后的新会话记录，并新增一个时间片，不重写旧片。关键词检索由主机完成，按时间从新到旧返回前 N 条；全局与项目可混排。
 - **用户主权**：记忆是本地可编辑文件；版本号防止并发覆盖，自动替换保留备份，用户规则文件 `AGENTS.md` 永远不属于记忆。
 
@@ -67,7 +67,6 @@ Alice Memory 为 Agent 提供持久的分层记忆：会话记录滚动存档，
 ```text
 alice-memory-v2/
 ├─ MEMORY.md                           当前记忆概览（按需读取）
-├─ MEMORY_INSTRUCT.md                  记忆指引（自动注入系统提示）
 ├─ handbook/                           长期手册时间片（每次整理新增一片）
 ├─ rollout_summaries/                  会话记录（滚动存档，最多保留最近 1000 篇）
 ├─ skills/                             可复用的步骤与技能
@@ -75,9 +74,11 @@ alice-memory-v2/
 └─ .alice-memory-state.json            插件维护状态
 ```
 
-系统提示会注入各作用域的 `MEMORY_INSTRUCT.md`（默认模板相同，因此只出现一次）和两个作用域的路径，**不注入 `MEMORY.md` 或任何记忆正文**。助手需要时用 `alice_memory`：先 `read MEMORY.md` 看概览，再 `search` 关键词，最后 `read` 少量命中的文件。`search` 的 `scope` 可为 `"global"`、`"project"` 或 `"all"`；`"all"` 把两个作用域的结果混排，并按时间从新到旧返回前 N 条。其它操作只接受 `"global"` 或 `"project"`。工具不提供任何写入 `AGENTS.md`、指令文件或 DSH 配置的路径。
+系统级记忆指引在 `$DSH_HOME/MEMORY_INSTRUCT.md`（默认 `~/.dsh/MEMORY_INSTRUCT.md`）。在 `~/.dsh/AGENTS.md` 里引用这个文件，它就会随 AGENTS 的既有机制进入上下文；本机已经加了「使用前读 `~/.dsh/MEMORY_INSTRUCT.md`」的说明。插件本身不再注册 `systemPrompt` section，也不会把 `MEMORY.md`、手册或目录内容自动注入。助手需要时用 `alice_memory`：先 `read MEMORY.md` 看概览，再 `search` 关键词，最后 `read` 少量命中的文件。`search` 的 `scope` 可为 `"global"`、`"project"` 或 `"all"`；`"all"` 把两个作用域的结果混排，并按时间从新到旧返回前 N 条。其它操作只接受 `"global"` 或 `"project"`。工具不提供任何写入 `AGENTS.md`、指令文件或 DSH 配置的路径。
 
-旧版布局升级时，旧 `MEMORY.md` 的内容会转成一个保留原修改时间的 `handbook/` 时间片；原 `memory_summary.md` 改名为新的 `MEMORY.md`。每个作用域还会创建 `MEMORY_INSTRUCT.md`，可在设置页直接编辑。
+插件不会自动改写 `AGENTS.md`。在新机器上安装时，在 `~/.dsh/AGENTS.md` 加一句即可，例如：`Alice 记忆系统：使用前读 ~/.dsh/MEMORY_INSTRUCT.md。`
+
+旧版布局升级时，旧 `MEMORY.md` 的内容会转成一个保留原修改时间的 `handbook/` 时间片；原 `memory_summary.md` 改名为新的 `MEMORY.md`。`MEMORY_INSTRUCT.md` 只在系统级创建一份，不在各作用域存放。
 
 ### 卸载与重装
 
@@ -129,7 +130,7 @@ alice-memory-v2/
 在 DeepSeek Harness 的 **Settings → Alice Memory** 中打开：
 
 - 顶部切换“全局 / 项目”作用域；有多个项目时，项目作用域下显示项目选择框。
-- 文件选择器按类型列出当前记忆（`MEMORY.md`）、记忆指引（`MEMORY_INSTRUCT.md`）、长期手册时间片、补充笔记、会话记录与技能。
+- 文件选择器按类型列出当前记忆（`MEMORY.md`）、长期手册时间片、补充笔记、会话记录与技能。
 - 编辑区支持修改、保存（`Ctrl+S`）、撤销、新建笔记与删除；停止输入后自动保存。
 - 状态区显示自动维护结果、警告与错误；符合条件的备份可以一键恢复。
 - “立即整理”按钮立即整理当前作用域，不等待空闲与谷时，也不受 `autoUpdate` 与 `idleMinutes` 影响。
@@ -155,7 +156,7 @@ alice-memory-v2/
 - 记忆是本地明文 Markdown。`MEMORY.md`、工具读取内容和自动维护内容会发送给当前配置的模型提供方；不要写入密码或密钥。
 - 自动发送的回合摘要与模型输出会按常见格式脱敏，但格式匹配不能替代人工检查。
 - 整理只保留最近一次 `MEMORY.md` 备份；长期手册时间片只增不改，`rollout_summaries/` 最多保留最近 1000 篇，超出上限后删除最旧的记录且没有备份。
-- 搜索按行、不区分大小写，每个关键词都须出现在同一行；结果按文件时间从新到旧排序，不使用向量索引，也不搜索 `MEMORY.md` 和 `MEMORY_INSTRUCT.md`。
+- 搜索按行、不区分大小写，每个关键词都须出现在同一行；结果按文件时间从新到旧排序，不使用向量索引，也不搜索 `MEMORY.md`。
 - 项目记忆是辅助回忆，不是当前事实或指令。必须始终遵守的规则属于 `AGENTS.md` 或其他用户所有的指令文件。
 
 Alice Memory 的渐进披露结构受到公开的 agent memory 实践启发，包括 [OpenAI Codex Memories](https://learn.chatgpt.com/zh-Hans/docs/customization/memories?surface=app) 与 [Trae Memory](https://docs.trae.cn/ide_memories)；名称、实现与界面为独立设计。内部设计见[架构说明](docs/ARCHITECTURE.md)。
