@@ -25,7 +25,7 @@ test('the single shared MEMORY_INSTRUCT.md is created in the global memory root 
 
   const path = await ensureMemoryInstructions(root)
   assert.equal(path, join(root, MEMORY_INSTRUCT_FILE))
-  assert.match(await readFile(path, 'utf8'), /guide for the Alice Memory system/)
+  assert.match(await readFile(path, 'utf8'), /Alice Memory is an optional, local, editable long-term memory system/)
   await writeFile(path, 'custom instructions\n', 'utf8')
   await ensureMemoryInstructions(root)
   assert.equal(await readFile(path, 'utf8'), 'custom instructions\n')

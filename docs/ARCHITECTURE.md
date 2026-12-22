@@ -19,7 +19,7 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 `apply(ctx, config)`：
 
 1. 解析 `memoryDir`（默认全局根目录）、`maxSummaryChars`、`autoUpdate`、`idleMinutes` 和 `idleOffPeakOnly`。
-2. 创建全局 store/state，并构造 vault。`lib/project-root.js` 的 `resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd；提示、工具和自动维护共用这一实现。启动时 `ensure()` 全局 store 和已经存在目录的已注册项目，让旧布局迁移。
+2. 创建全局 store/state，并构造 vault。`lib/project-root.js` 的 `resolveProjectRoot(cwd)` 从会话 cwd 向上寻找最近的 `.git` 或 `.deepseek-harness`，找不到则使用 cwd；提示、工具和自动维护共用这一实现。启动时只 `ensure()` 全局 store；项目 store 按需创建，避免某个项目的坏状态阻断插件加载。
 3. 调用 `lib/memory-instructions.js` 的 `ensureMemoryInstructions(globalRoot)`：只在全局根目录的 `MEMORY_INSTRUCT.md` 不存在时写一次默认模板，不覆盖用户编辑。注册 `dsh-alice-memory:instructions` systemPrompt section，`text()` 读取该文件全文并直接注入系统提示（不是让模型去读一个指针）。项目作用域不创建这个文件。
 4. 注册 `alice_memory` 工具。`scope` 必填：`"global"` 指向全局库，`"project"` 用 `exec.agent.session.header.cwd` 解析项目库。所有文件写入仍受存储层的路径白名单约束。
 5. 注入可选的 `llm` 服务并挂接维护队列 `attachAutoMemory`，`enabled: autoUpdate` 只控制回合提炼与闲时整理等自动触发；设置页的立即整理始终可用。自动维护直接使用共享的项目根解析。同时注册 `agent/pre-step` 监听器，在下一个模型步骤前等待 `auto.flush()`（包括排队中或运行中的立即整理）。没有 LLM 服务时仍可手动编辑与读取，立即整理返回 `LLM_UNAVAILABLE`。
@@ -57,13 +57,13 @@ Alice Memory 是 DeepSeek Harness 的本地分层记忆插件。两个作用域�
 - 读取全局与所有已注册项目的状态，只对 `dirty === true` 的作用域发请求。每个作用域各一次独立的 `ctx.llm.stream`（`purpose: 'alice-memory-idle'`），使用 `lastRoute` 的 provider/model；输入是该作用域的 `MEMORY.md`、最近的 `handbook/` 时间片摘要与 `lastConsolidatedAt` 之后的新增 `rollout_summaries/` 记录（按时间升序）。没有新记录时直接返回，不调用模型。
 - 模型返回 `summary`（完整替换，可空）与 `handbook`（一个**新的**时间片文本，可空）。提示要求从新增会话记录提取持久知识，写成一个独立的手册时间片，不改写旧片；`summary` 保持简短当前概览，目标不超过 `SUMMARY_TARGET_CHARS`（1200，且不超过 `maxSummaryChars`）。
 - 应用前校验并脱敏；`MEMORY.md` 以 revision 条件替换并保存到 `summaryBackup`；`handbook` 用 `makeHandbookShardPath(now)` 生成 `handbook/<时间>-<id>.md`，用 `create` 新建，不覆盖旧片。
-- 成功（包括模型返回两个 null）后把 `lastConsolidatedAt` 设为本次处理的最新记录时间 `consumedThrough`，清 `dirty` 并记录 `lastIdleAt`；`lastRun` 附带 `handbookShardPath`、`consumedThrough`。失败记录错误并保留 `dirty`，但同一安静周期不重复调用。随后调用 `pruneRolloutSummaries` 只删除超过最近 1000 篇上限的最旧记录。
+- 成功（包括模型返回两个 null）后把 `lastConsolidatedAt` 设为本次处理的最新记录时间 `consumedThrough`，清 `dirty` 并记录 `lastIdleAt`；`lastRun` 附带 `handbookShardPath`、`consumedThrough`。只有 `outcome === 'error'`（例如只剩 `summary` 更新却遇到 revision 冲突）时保留 `dirty` 且不推进水位，等下一段活动重试；同一安静周期不重复调用。随后调用 `pruneRolloutSummaries` 只删除超过最近 1000 篇上限的最旧记录。
 
 #### 立即整理
 
 - 设置页的“立即整理”按钮调用面板 API 的 `consolidate` 动作，只整理当前作用域。请求经 `attachAutoMemory` 返回的 `consolidate(scope)` 进入与自动维护相同的串行队列和 `AbortController` 集合，因此会排在正在执行的回合提炼或闲时整理之后，并阻塞下一模型步骤。
 - 不检查空闲时间、梁文谷时段或 `dirty`，`autoUpdate: false` 与 `idleMinutes: 0` 时也可用。使用 `lastRoute` 的 provider/model；没有路由时以 `NO_ROUTE` 拒绝并提示先完成一个对话回合。同一作用域已有一个立即整理在等待或运行时以 `CONSOLIDATION_IN_PROGRESS` 拒绝。
-- 与闲时整理共用 `runConsolidation`，读取该作用域的 `MEMORY.md`、近期 `handbook/` 时间片摘要与上次整理之后的新会话记录，`purpose: 'alice-memory-manual'`（闲时为 `'alice-memory-idle'`）。成功后清 `dirty`，以 `kind: 'manual'` 写入 `lastRun` 并保存状态；模型或解析失败时保留 `dirty`，把 `kind: 'manual'`、`outcome: 'error'` 和错误消息写入 `lastRun`，并把错误交回页面。rollout 修剪、`summaryBackup` 和 `lastConsolidatedAt` 更新与闲时整理相同。
+- 与闲时整理共用 `runConsolidation`，读取该作用域的 `MEMORY.md`、近期 `handbook/` 时间片摘要与上次整理之后的新会话记录，`purpose: 'alice-memory-manual'`（闲时为 `'alice-memory-idle'`）。成功后清 `dirty`，以 `kind: 'manual'` 写入 `lastRun` 并保存状态；模型/解析失败或只有 `summary` 更新冲突时保留 `dirty`，后者的结果带 `warning`，不会推进 `lastConsolidatedAt`。把 `kind: 'manual'`、`outcome: 'error'` 和错误消息写入 `lastRun`，并把错误交回页面。rollout 修剪、`summaryBackup` 和 `lastConsolidatedAt` 更新与闲时整理相同。
 
 ### 浏览器：`client.js`
 

@@ -639,6 +639,36 @@ test('manual consolidation needs a model route and rejects a duplicate request f
   for (const cleanup of cleanups) cleanup()
 })
 
+test('a summary conflict leaves the scope dirty and does not advance the consolidation watermark', async (t) => {
+  const env = await makeScopes(t)
+  await env.projectStore.create('rollout_summaries/r1.md', '# Record one\n\nConflict input.\n')
+  const cleanups = []
+  const ctx = {
+    effect(effect) { const cleanup = effect(); if (typeof cleanup === 'function') cleanups.push(cleanup); return cleanup },
+    on() { return () => {} },
+  }
+  const llm = {
+    async *stream() {
+      const current = await env.projectStore.read('MEMORY.md')
+      await env.projectStore.update('MEMORY.md', 'v1\n## Project\nUser edit while Alice was consolidating.\n', current.revision)
+      yield { type: 'text-delta', index: 0, text: JSON.stringify({ summary: 'v1\n## Project\nAlice summary update.', handbook: null }) }
+      yield { type: 'finish', index: 0, reason: { kind: 'stop' } }
+    },
+  }
+  const auto = attachAutoMemory({ ctx, llm, vault: env.vault, maxSummaryChars: 8000, idleMinutes: 0, enabled: false })
+  env.globalState.lastRoute = { provider: 'p', model: 'm' }
+  env.projectState.dirty = true
+
+  const result = await auto.consolidate(env.projectScope)
+
+  assert.equal(result.outcome, 'error')
+  assert.match(result.warning, /summary changed/)
+  assert.equal(env.projectState.dirty, true)
+  assert.equal(env.projectState.lastConsolidatedAt, null)
+  assert.equal((await env.projectStore.read('MEMORY.md')).content, 'v1\n## Project\nUser edit while Alice was consolidating.\n')
+  for (const cleanup of cleanups) cleanup()
+})
+
 test('rollout retention keeps the newest files and deletes only the overflow', async (t) => {
   const env = await makeScopes(t)
   assert.equal(ROLLOUT_RETENTION_LIMIT, 1000)
@@ -691,6 +721,6 @@ test('the system prompt receives the full text of the one global MEMORY_INSTRUCT
     renderMemoryInstructions(env.globalRoot),
     (await env.globalStore.read('MEMORY_INSTRUCT.md')).content.trim(),
   )
-  assert.match(renderMemoryInstructions(env.globalRoot), /guide for the Alice Memory system/)
+  assert.match(renderMemoryInstructions(env.globalRoot), /Alice Memory is an optional, local, editable long-term memory system/)
   await assert.rejects(env.projectStore.read('MEMORY_INSTRUCT.md'), error => error.code === 'NOT_FOUND')
 })

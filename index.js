@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { AUTO_STATE_FILE, IDLE_MINUTES_DEFAULT, attachAutoMemory, loadAutoState, saveAutoState } from './lib/auto-memory.js'
@@ -266,9 +266,9 @@ function createVault(globalScope) {
   async function getProject(projectPath) {
     const key = resolve(projectPath)
     let scope = projects.get(key)
-    if (scope !== undefined) return scope
-    const root = projectStoreDir(key)
-    const store = createMemoryStore({ root })
+  if (scope !== undefined) return scope
+  const root = projectStoreDir(key)
+  const store = createMemoryStore({ root })
     await store.ensure()
     const statePath = join(root, AUTO_STATE_FILE)
     const state = await loadAutoState(statePath)
@@ -634,9 +634,6 @@ export async function apply(ctx, config = {}) {
     statePath: globalStatePath,
   }
   const vault = createVault(globalScope)
-  for (const projectPath of Object.keys(globalState.projects)) {
-    if (existsSync(projectPath)) await vault.getProject(projectPath)
-  }
   ctx.systemPrompt.section({
     name: 'dsh-alice-memory:instructions',
     order: SECTION_ORDER,
